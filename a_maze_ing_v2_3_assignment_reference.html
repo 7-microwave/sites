@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Maze-ing (v2.3) — Assignment Reference</title>
+
+  <!-- Google Fonts: IBM Plex Sans (UI & prose) and IBM Plex Mono (literal spec identifiers only) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            stoneBg: '#DCD7C9',
+            ink: '#2E2B25',
+            inkSoft: '#5A554B',
+            inkMuted: '#726C60',
+            charcoal: '#3A3730',
+            ivory: '#F5F2E9',
+            accentSage: '#44604C',
+            accentRust: '#9A4336',
+            accentOchre: '#876C34',
+          },
+          borderRadius: {
+            DEFAULT: '3px',
+            sm: '3px',
+            md: '3px',
+            lg: '3px',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ========================================================================
+       WARM-STONE TRANSLUCENT MATERIAL SYSTEM & TACTILE CONTROL PHYSICS
+       No grid lines, no scanlines, restrained neutral architectural palette.
+    ======================================================================== */
+    :root {
+      --canvas-bg: #DCD7C9;
+      --glass-base: rgba(246, 243, 236, 0.58);
+      --glass-strong: rgba(250, 248, 242, 0.70);
+      --glass-subtle: rgba(244, 240, 231, 0.44);
+      --hairline: rgba(55, 51, 44, 0.16);
+      --hairline-strong: rgba(55, 51, 44, 0.28);
+      --ink-primary: #2E2B25;
+      --ink-secondary: #5A554B;
+      --charcoal-active: #3A3730;
+      --ivory-active: #F5F2E9;
+      --ease-tactile: 120ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--canvas-bg);
+      color: var(--ink-primary);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--canvas-bg);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Soft organic ambient tonal depth behind translucent surfaces (NO grid lines) */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(62vw 58vh at 16% 14%, rgba(234, 229, 216, 0.92) 0%, rgba(234, 229, 216, 0) 70%),
+        radial-gradient(56vw 56vh at 86% 22%, rgba(199, 193, 176, 0.78) 0%, rgba(199, 193, 176, 0) 68%),
+        radial-gradient(60vw 52vh at 52% 88%, rgba(234, 229, 216, 0.80) 0%, rgba(234, 229, 216, 0) 70%),
+        radial-gradient(46vw 46vh at 8% 76%, rgba(199, 193, 176, 0.62) 0%, rgba(199, 193, 176, 0) 68%),
+        #DCD7C9;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(199, 193, 176, 0.45);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(58, 55, 48, 0.32);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(58, 55, 48, 0.52);
+    }
+
+    /* Translucent Frosted Surfaces */
+    .glass-panel {
+      background: var(--glass-base);
+      -webkit-backdrop-filter: blur(14px) saturate(110%);
+      backdrop-filter: blur(14px) saturate(110%);
+      border: 1px solid var(--hairline);
+      border-radius: 3px;
+      box-shadow:
+        0 4px 16px rgba(45, 41, 34, 0.06),
+        0 1px 2px rgba(45, 41, 34, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    }
+
+    .glass-surface {
+      background: var(--glass-strong);
+      -webkit-backdrop-filter: blur(14px) saturate(110%);
+      backdrop-filter: blur(14px) saturate(110%);
+      border: 1px solid var(--hairline);
+      border-radius: 3px;
+      box-shadow:
+        0 2px 8px rgba(45, 41, 34, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .glass-inset {
+      background: rgba(232, 227, 214, 0.48);
+      border: 1px solid rgba(55, 51, 44, 0.14);
+      border-radius: 3px;
+      box-shadow: inset 0 1px 2px rgba(45, 41, 34, 0.07);
+    }
+
+    /* Tactile Physical Controls */
+    .tactile-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: rgba(250, 248, 242, 0.68);
+      -webkit-backdrop-filter: blur(12px) saturate(110%);
+      backdrop-filter: blur(12px) saturate(110%);
+      color: var(--ink-primary);
+      border: 1px solid rgba(55, 51, 44, 0.20);
+      border-radius: 3px;
+      box-shadow:
+        0 2px 4px rgba(45, 41, 34, 0.08),
+        0 1px 1px rgba(45, 41, 34, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -1px 0 rgba(55, 51, 44, 0.14);
+      transition:
+        background-color var(--ease-tactile),
+        color var(--ease-tactile),
+        border-color var(--ease-tactile),
+        box-shadow var(--ease-tactile),
+        transform var(--ease-tactile);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tactile-btn:hover {
+      background: rgba(254, 252, 248, 0.84);
+      border-color: rgba(55, 51, 44, 0.34);
+      box-shadow:
+        0 3px 6px rgba(45, 41, 34, 0.10),
+        0 1px 2px rgba(45, 41, 34, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90),
+        inset 0 -1px 0 rgba(55, 51, 44, 0.16);
+    }
+
+    .tactile-btn:active {
+      transform: translateY(1px);
+      background: rgba(235, 230, 218, 0.78);
+      box-shadow:
+        0 0 0 rgba(45, 41, 34, 0),
+        inset 0 2px 3px rgba(45, 41, 34, 0.16);
+    }
+
+    .tactile-btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    /* Inverted Matte Charcoal Active State */
+    .tactile-btn.is-selected {
+      background: var(--charcoal-active);
+      color: var(--ivory-active);
+      border-color: #2B2923;
+      box-shadow:
+        0 2px 5px rgba(45, 41, 34, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .tactile-btn.is-selected:hover {
+      background: #444038;
+      border-color: #2B2923;
+    }
+
+    .tactile-btn.is-selected:active {
+      transform: translateY(1px);
+      background: #302D27;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Sidebar Navigation Item */
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.56rem 0.72rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-align: left;
+      color: var(--ink-primary);
+      background: rgba(250, 248, 242, 0.42);
+      border: 1px solid rgba(55, 51, 44, 0.10);
+      border-radius: 3px;
+      box-shadow:
+        0 1px 2px rgba(45, 41, 34, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.60);
+      transition:
+        background-color var(--ease-tactile),
+        color var(--ease-tactile),
+        border-color var(--ease-tactile),
+        box-shadow var(--ease-tactile),
+        transform var(--ease-tactile);
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: rgba(254, 252, 248, 0.76);
+      border-color: rgba(55, 51, 44, 0.24);
+      box-shadow:
+        0 2px 5px rgba(45, 41, 34, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82),
+        inset 0 -1px 0 rgba(55, 51, 44, 0.10);
+    }
+
+    .nav-item:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 3px rgba(45, 41, 34, 0.14);
+    }
+
+    .nav-item.active {
+      background: var(--charcoal-active);
+      color: var(--ivory-active);
+      border-color: #2B2923;
+      font-weight: 600;
+      box-shadow:
+        0 2px 6px rgba(45, 41, 34, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.34);
+    }
+
+    .nav-item .nav-indicator {
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: rgba(58, 55, 48, 0.30);
+      flex-shrink: 0;
+      transition: background-color var(--ease-tactile);
+    }
+
+    .nav-item.active .nav-indicator {
+      background: var(--ivory-active);
+    }
+
+    /* Tactile External Reference Link Card */
+    .resource-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.875rem 1rem;
+      background: rgba(250, 248, 242, 0.62);
+      -webkit-backdrop-filter: blur(14px) saturate(110%);
+      backdrop-filter: blur(14px) saturate(110%);
+      border: 1px solid rgba(55, 51, 44, 0.18);
+      border-radius: 3px;
+      box-shadow:
+        0 2px 5px rgba(45, 41, 34, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.76),
+        inset 0 -1px 0 rgba(55, 51, 44, 0.11);
+      transition:
+        background-color var(--ease-tactile),
+        border-color var(--ease-tactile),
+        box-shadow var(--ease-tactile),
+        transform var(--ease-tactile);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .resource-card:hover {
+      background: rgba(254, 252, 248, 0.84);
+      border-color: rgba(55, 51, 44, 0.34);
+      box-shadow:
+        0 4px 10px rgba(45, 41, 34, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90),
+        inset 0 -1px 0 rgba(55, 51, 44, 0.15);
+    }
+
+    .resource-card:active {
+      transform: translateY(1px);
+      background: rgba(235, 230, 218, 0.78);
+      box-shadow: inset 0 2px 3px rgba(45, 41, 34, 0.15);
+    }
+
+    /* Tactile Mechanical Checkbox */
+    .tactile-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid rgba(55, 51, 44, 0.38);
+      background: rgba(252, 250, 245, 0.85);
+      box-shadow:
+        0 1px 2px rgba(45, 41, 34, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition:
+        background-color var(--ease-tactile),
+        border-color var(--ease-tactile),
+        box-shadow var(--ease-tactile),
+        transform var(--ease-tactile);
+    }
+
+    .tactile-checkbox:hover {
+      border-color: var(--charcoal-active);
+    }
+
+    .tactile-checkbox:active {
+      transform: translateY(1px);
+    }
+
+    .tactile-checkbox::after {
+      content: '';
+      width: 8px;
+      height: 5px;
+      border-left: 1.75px solid var(--ivory-active);
+      border-bottom: 1.75px solid var(--ivory-active);
+      transform: rotate(-45deg) scale(0);
+      margin-top: -2px;
+      transition: transform 110ms ease-out;
+    }
+
+    .tactile-checkbox:checked {
+      background: var(--charcoal-active);
+      border-color: #2B2923;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.25),
+        0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .tactile-checkbox:checked::after {
+      transform: rotate(-45deg) scale(1);
+    }
+
+    /* Inline Spec Identifier Token (strictly for exact assignment tokens) */
+    .spec-token {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78em;
+      font-weight: 500;
+      padding: 0.1rem 0.34rem;
+      background: rgba(58, 55, 48, 0.08);
+      border: 1px solid rgba(55, 51, 44, 0.14);
+      border-radius: 3px;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Section visibility & crisp fade */
+    .doc-section {
+      display: none;
+      animation: sectionFade 140ms ease-out;
+    }
+    .doc-section.active {
+      display: block;
+    }
+    @keyframes sectionFade {
+      from { opacity: 0; transform: translateY(3px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Segmented Control Track */
+    .segmented-track {
+      display: inline-flex;
+      padding: 3px;
+      gap: 3px;
+      background: rgba(214, 208, 193, 0.62);
+      border: 1px solid rgba(55, 51, 44, 0.16);
+      border-radius: 3px;
+      box-shadow: inset 0 1px 2px rgba(45, 41, 34, 0.09);
+    }
+
+    .segmented-item {
+      padding: 0.35rem 0.72rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition:
+        background-color var(--ease-tactile),
+        color var(--ease-tactile),
+        box-shadow var(--ease-tactile),
+        transform var(--ease-tactile);
+    }
+
+    .segmented-item:hover {
+      color: var(--ink-primary);
+      background: rgba(250, 248, 242, 0.55);
+    }
+
+    .segmented-item:active {
+      transform: translateY(1px);
+    }
+
+    .segmented-item.is-selected {
+      background: var(--charcoal-active);
+      color: var(--ivory-active);
+      border-color: #2B2923;
+      box-shadow:
+        0 1px 3px rgba(45, 41, 34, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Compact Table Styling */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+    .spec-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      background: rgba(226, 221, 208, 0.65);
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid rgba(55, 51, 44, 0.18);
+    }
+    .spec-table td {
+      padding: 0.52rem 0.75rem;
+      border-bottom: 1px solid rgba(55, 51, 44, 0.10);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .spec-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .spec-table tbody tr:hover {
+      background: rgba(254, 252, 248, 0.45);
+    }
+
+    /* Wall Bar Inspector Transitions */
+    .wall-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        background-color var(--ease-tactile),
+        color var(--ease-tactile),
+        border-color var(--ease-tactile),
+        box-shadow var(--ease-tactile),
+        transform var(--ease-tactile);
+    }
+    .wall-bar:active {
+      transform: translateY(1px);
+    }
+    .wall-bar-closed {
+      background: var(--charcoal-active);
+      color: var(--ivory-active);
+      border: 1px solid #26241F;
+      box-shadow:
+        0 2px 4px rgba(45, 41, 34, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .wall-bar-closed:hover {
+      background: #48443C;
+    }
+    .wall-bar-open {
+      background: rgba(250, 248, 242, 0.46);
+      color: var(--ink-secondary);
+      border: 1px dashed rgba(55, 51, 44, 0.30);
+      box-shadow: inset 0 1px 2px rgba(45, 41, 34, 0.06);
+    }
+    .wall-bar-open:hover {
+      background: rgba(254, 252, 248, 0.76);
+      border-color: rgba(55, 51, 44, 0.50);
+      color: var(--ink-primary);
+    }
+  </style>
+</head>
+<body class="font-sans text-ink antialiased">
+
+  <!-- Calm warm-stone organic ambient backdrop (zero grid lines) -->
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- ==================== MOBILE HEADER ==================== -->
+  <header class="lg:hidden sticky top-0 z-40 glass-panel border-x-0 border-t-0 px-3.5 py-2.5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <button id="mobileMenuBtn" type="button" aria-label="Open Navigation" class="tactile-btn px-2.5 py-1.5 text-xs font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span>Menu</span>
+      </button>
+      <div>
+        <div class="text-sm font-semibold leading-tight text-ink">A-Maze-ing</div>
+        <div class="text-[11px] text-inkMuted leading-tight">Specification — v2.3</div>
+      </div>
+    </div>
+    <button type="button" onclick="navigateTo('checklist')" class="tactile-btn px-2.5 py-1 text-[11px] font-medium">
+      <span id="mobileProgressText">0 / 26</span>
+    </button>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-ink/30 backdrop-blur-[2px] hidden lg:hidden"></div>
+
+  <!-- ==================== WORKSPACE SHELL ==================== -->
+  <div class="flex min-h-screen">
+
+    <!-- ==================== LEFT SIDEBAR (236px) ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[236px] shrink-0 glass-panel border-y-0 border-l-0 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- Plain Academic Header -->
+      <div class="px-4 py-4 border-b border-ink/15 flex items-start justify-between gap-2">
+        <div>
+          <h1 class="text-base font-semibold tracking-tight text-ink leading-snug">A-Maze-ing</h1>
+          <p class="text-[11.5px] text-inkSoft mt-0.5">Assignment Specification — v2.3</p>
+        </div>
+        <button id="closeSidebarBtn" type="button" aria-label="Close Navigation" class="lg:hidden tactile-btn px-2 py-0.5 text-xs">✕</button>
+      </div>
+
+      <!-- 6 Plain Navigation Tabs -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1.5" aria-label="Specification Sections">
+        <button type="button" data-nav="overview" class="nav-item active">
+          <span>Overview &amp; Standards</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button type="button" data-nav="config" class="nav-item">
+          <span>Config &amp; Output Format</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button type="button" data-nav="rules" class="nav-item">
+          <span>Maze Rules &amp; Modes</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button type="button" data-nav="display" class="nav-item">
+          <span>Display &amp; Packaging</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button type="button" data-nav="readme" class="nav-item">
+          <span>README, Bonuses &amp; Defense</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button type="button" data-nav="checklist" class="nav-item">
+          <span>Checklist &amp; Reference Sites</span>
+          <span class="nav-indicator"></span>
+        </button>
+      </nav>
+
+      <!-- Compact Translucent Completion Progress Meter -->
+      <div class="p-3.5 border-t border-ink/15 space-y-2">
+        <div class="flex items-center justify-between text-[11.5px]">
+          <span class="font-medium text-inkSoft">Completion</span>
+          <span id="sidebarProgressCount" class="font-semibold text-ink">0 / 26 completed</span>
+        </div>
+        <div class="w-full h-2 glass-inset overflow-hidden p-[1px]">
+          <div id="sidebarProgressBar" class="h-full bg-charcoal rounded-[2px] transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-inkMuted">
+          <span id="sidebarProgressPct">0%</span>
+          <button type="button" onclick="navigateTo('checklist')" class="text-inkSoft hover:text-ink underline underline-offset-2 cursor-pointer">Open checklist</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT WORKSPACE ==================== -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Utility Bar -->
+      <div class="sticky top-0 z-30 hidden lg:block px-7 pt-4 pb-2">
+        <div class="max-w-[1020px] mx-auto glass-panel px-4 py-2.5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-[11px] font-medium uppercase tracking-wider text-inkMuted">Section</span>
+            <span class="text-ink/25">/</span>
+            <span id="utilitySectionTitle" class="text-sm font-semibold text-ink truncate">Overview &amp; Standards</span>
+          </div>
+
+          <!-- Quick Specification Search -->
+          <div class="relative flex-1 max-w-xs">
+            <input
+              id="quickSearchInput"
+              type="search"
+              placeholder="Find topic or key (e.g. PERFECT, flake8, LICENSE)..."
+              aria-label="Search specification topics"
+              class="w-full glass-inset px-2.5 py-1 text-xs text-ink placeholder:text-inkMuted focus:outline-none focus:border-ink/40"
+            />
+            <div id="quickSearchResults" class="hidden absolute left-0 right-0 top-full mt-1.5 glass-surface p-1.5 space-y-1 z-50 max-h-64 overflow-y-auto shadow-lg"></div>
+          </div>
+
+          <!-- Compact Status Summary -->
+          <div class="flex items-center gap-2 text-[11.5px] text-inkSoft shrink-0">
+            <span class="glass-inset px-2 py-0.5">Python 3.10+</span>
+            <button type="button" onclick="navigateTo('checklist')" class="tactile-btn px-2.5 py-0.5 text-[11.5px] font-medium">
+              <span id="utilityProgressText">0 / 26 completed</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Container -->
+      <main class="flex-1 px-4 sm:px-7 py-5 lg:py-4 max-w-[1076px] mx-auto w-full">
+
+        <!-- ================================================================ -->
+        <!-- SECTION 1: OVERVIEW & STANDARDS                                  -->
+        <!-- ================================================================ -->
+        <section id="sec-overview" class="doc-section active space-y-4">
+          <div class="glass-panel p-4 sm:p-[18px] space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xl font-semibold tracking-tight text-ink">Overview &amp; Standards</h2>
+              <span class="text-[11px] font-medium text-inkSoft glass-inset px-2 py-0.5">Chapters I – IV.2</span>
+            </div>
+            <p class="text-[13.5px] text-inkSoft leading-relaxed">
+              Build a Python 3.10+ maze generator that reads a plain-text configuration file, constructs either a perfect maze (single unique path) or a playable multi-route maze, exports the result using 4-bit hexadecimal wall encoding, renders an interactive visual representation, and packages the core generator class as a reusable module for future projects.
+            </p>
+          </div>
+
+          <!-- Command-Line Contract -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <h3 class="text-sm font-semibold text-ink">Command-Line Interface Contract</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">Invocation</div>
+                <div class="pt-0.5"><span class="spec-token">python3 a_maze_ing.py config.txt</span></div>
+                <p class="text-xs text-inkSoft leading-relaxed pt-1">Main entry script must be named <span class="spec-token">a_maze_ing.py</span> and accept exactly one command-line argument pointing to a plain-text configuration file (any filename is permitted).</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-accentRust">Error Resilience</div>
+                <p class="text-xs text-inkSoft leading-relaxed pt-1">Handle all errors gracefully with clear messages: missing files, invalid syntax, malformed keys, out-of-bounds coordinates, or impossible dimensions. Unhandled exceptions during review render the program non-functional.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-accentSage">Default Configuration</div>
+                <p class="text-xs text-inkSoft leading-relaxed pt-1">Include a valid default configuration file (such as <span class="spec-token">config.txt</span>) in the root of your Git repository so the program can be executed directly during evaluation.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Code Quality Standards Grid -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <h3 class="text-sm font-semibold text-ink">Code Quality &amp; Engineering Standards</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Python 3.10 or Later</div>
+                <p class="text-xs text-inkSoft leading-relaxed">The entire project must run cleanly on Python 3.10+. Isolate development dependencies inside a virtual environment (<span class="spec-token">venv</span> or <span class="spec-token">conda</span>).</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Style Compliance (<span class="spec-token">flake8</span>)</div>
+                <p class="text-xs text-inkSoft leading-relaxed">All submitted Python modules must conform strictly to the <span class="spec-token">flake8</span> coding standard without style warnings or violations.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Static Typing (<span class="spec-token">mypy</span>)</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Provide type hints for function parameters, return types, and applicable variables using <span class="spec-token">typing</span>. Every function must pass <span class="spec-token">mypy</span> without errors.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">PEP 257 Docstrings</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Document all classes and functions using PEP 257 conventions (Google or NumPy style), stating purpose, parameters, and return values.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Resource &amp; Exception Safety</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Manage files and external resources with context managers for automatic cleanup and prevent crashes through structured exception handling.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Testing &amp; Repository Hygiene</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Write local unit tests (<span class="spec-token">pytest</span> or <span class="spec-token">unittest</span>; not submitted or graded) covering edge cases, and commit a <span class="spec-token">.gitignore</span> excluding Python cache artifacts.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Required Makefile Targets Table (Specification only — NO Makefile code) -->
+          <div class="glass-panel overflow-hidden">
+            <div class="px-4 py-3 border-b border-ink/15 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink">Required <span class="spec-token">Makefile</span> Targets</h3>
+              <span class="text-[11px] text-inkMuted">Automates installation, execution, debugging, cleanup, and linting</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th class="w-36">Target</th>
+                    <th class="w-28">Requirement</th>
+                    <th>Expected Behavior</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="spec-token">install</span></td>
+                    <td><span class="text-[11px] font-medium text-ink">Mandatory</span></td>
+                    <td class="text-inkSoft">Install project dependencies using your chosen package manager (<span class="spec-token">pip</span>, <span class="spec-token">uv</span>, <span class="spec-token">pipx</span>, etc.).</td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">run</span></td>
+                    <td><span class="text-[11px] font-medium text-ink">Mandatory</span></td>
+                    <td class="text-inkSoft">Execute the main project script via the Python interpreter.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">debug</span></td>
+                    <td><span class="text-[11px] font-medium text-ink">Mandatory</span></td>
+                    <td class="text-inkSoft">Launch the main script in debug mode using Python's built-in debugger (<span class="spec-token">pdb</span>).</td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">clean</span></td>
+                    <td><span class="text-[11px] font-medium text-ink">Mandatory</span></td>
+                    <td class="text-inkSoft">Remove temporary files and caches (such as <span class="spec-token">__pycache__</span> and <span class="spec-token">.mypy_cache</span>).</td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">lint</span></td>
+                    <td><span class="text-[11px] font-medium text-ink">Mandatory</span></td>
+                    <td class="text-inkSoft">Run <span class="spec-token">flake8</span> and <span class="spec-token">mypy</span> with the required flags: <span class="spec-token">--warn-return-any</span> <span class="spec-token">--warn-unused-ignores</span> <span class="spec-token">--ignore-missing-imports</span> <span class="spec-token">--disallow-untyped-defs</span> <span class="spec-token">--check-untyped-defs</span>.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">lint-strict</span></td>
+                    <td><span class="text-[11px] font-medium text-inkMuted">Optional (Recommended)</span></td>
+                    <td class="text-inkSoft">Run <span class="spec-token">flake8</span> and <span class="spec-token">mypy --strict</span> for enhanced static verification.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Required Repository Deliverables + AI Policy -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-panel p-4 sm:p-[18px] space-y-2.5">
+              <h3 class="text-sm font-semibold text-ink">Required Repository Deliverables</h3>
+              <ul class="space-y-1.5 text-xs text-inkSoft">
+                <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><span class="spec-token">a_maze_ing.py</span> — Exact main executable filename at repository root.</span></li>
+                <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>Default configuration file (e.g., <span class="spec-token">config.txt</span>) ready for immediate execution.</span></li>
+                <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><span class="spec-token">Makefile</span> implementing all mandatory automation targets above.</span></li>
+                <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><span class="spec-token">README.md</span> containing the exact 42 header and all required documentation sections.</span></li>
+                <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><span class="spec-token">LICENSE.md</span> permitting reuse and distribution of your generator package.</span></li>
+                <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><span class="spec-token">.gitignore</span> excluding Python bytecode, caches, and environment folders.</span></li>
+                <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>Built <span class="spec-token">mazegen-*</span> (<span class="spec-token">.whl</span> or <span class="spec-token">.tar.gz</span>) archive at root, plus all package build sources.</span></li>
+              </ul>
+            </div>
+
+            <div class="glass-panel p-4 sm:p-[18px] space-y-2.5 border-l-2 border-l-accentRust/70">
+              <h3 class="text-sm font-semibold text-ink">Academic Integrity &amp; AI Policy (Chapter II)</h3>
+              <p class="text-xs text-inkSoft leading-relaxed">
+                AI tools may assist with exploring ideas, refining documentation, or reducing repetitive work, but every line in your repository remains strictly your responsibility.
+              </p>
+              <ul class="space-y-1.5 text-xs text-inkSoft">
+                <li class="flex items-start gap-2"><span class="text-accentRust font-semibold">•</span><span>Reflect carefully on the problem before prompting and approach all outputs critically.</span></li>
+                <li class="flex items-start gap-2"><span class="text-accentRust font-semibold">•</span><span>Systematically review, question, and test anything assisted by AI; never copy-paste logic you cannot justify.</span></li>
+                <li class="flex items-start gap-2"><span class="text-accentRust font-semibold">•</span><span>Validate your design and reasoning with peers—evaluations require demonstrating full independent understanding.</span></li>
+                <li class="flex items-start gap-2"><span class="text-accentRust font-semibold">•</span><span>Explicitly document how AI was used (by task and project part) in your <span class="spec-token">README.md</span>.</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 2: CONFIG & OUTPUT FORMAT                                -->
+        <!-- ================================================================ -->
+        <section id="sec-config" class="doc-section space-y-4">
+          <div class="glass-panel p-4 sm:p-[18px] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xl font-semibold tracking-tight text-ink">Config &amp; Output Format</h2>
+              <span class="text-[11px] font-medium text-inkSoft glass-inset px-2 py-0.5">Chapters IV.3 &amp; IV.5</span>
+            </div>
+            <p class="text-[13.5px] text-inkSoft leading-relaxed">
+              The configuration file is plain text with one <span class="spec-token">KEY=VALUE</span> pair per line. Lines starting with <span class="spec-token">#</span> are comments and must be ignored. Optional custom keys (such as seed, algorithm, or display mode) may be added when useful.
+            </p>
+          </div>
+
+          <!-- Mandatory Keys Table -->
+          <div class="glass-panel overflow-hidden">
+            <div class="px-4 py-3 border-b border-ink/15 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink">Mandatory Configuration Keys</h3>
+              <span class="text-[11px] text-inkMuted">Default config file must exist in repository</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th class="w-36">Key</th>
+                    <th>Description &amp; Validation Rules</th>
+                    <th class="w-48">Example</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="spec-token">WIDTH</span></td>
+                    <td class="text-inkSoft">Maze width in number of cells (positive integer).</td>
+                    <td><span class="spec-token">WIDTH=20</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">HEIGHT</span></td>
+                    <td class="text-inkSoft">Maze height in number of cells (positive integer).</td>
+                    <td><span class="spec-token">HEIGHT=15</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">ENTRY</span></td>
+                    <td class="text-inkSoft">Entry coordinates formatted as <span class="spec-token">x,y</span>, within maze bounds and distinct from exit.</td>
+                    <td><span class="spec-token">ENTRY=0,0</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">EXIT</span></td>
+                    <td class="text-inkSoft">Exit coordinates formatted as <span class="spec-token">x,y</span>, within maze bounds and distinct from entry.</td>
+                    <td><span class="spec-token">EXIT=19,14</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">OUTPUT_FILE</span></td>
+                    <td class="text-inkSoft">Destination filename where the hexadecimal grid and solution are written.</td>
+                    <td><span class="spec-token">OUTPUT_FILE=maze.txt</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="spec-token">PERFECT</span></td>
+                    <td class="text-inkSoft">Boolean flag selecting perfect spanning-tree mode (<span class="spec-token">True</span>) vs. playable multi-route board (<span class="spec-token">False</span>, default).</td>
+                    <td><span class="spec-token">PERFECT=True</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Output File Structure -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink">Output File Structure (Chapter IV.5)</h3>
+              <span class="text-[11px] text-inkMuted">Automated validation &amp; <span class="spec-token">maze_analyzer.py</span></span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">1. Grid Section</div>
+                <p class="text-xs text-inkSoft leading-relaxed">One hexadecimal digit (<span class="spec-token">0</span>–<span class="spec-token">F</span>) per cell encoding its 4 walls, stored row by row with one row per line.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">2. Separator Line</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Exactly one empty line immediately following the last row of the hexadecimal maze grid.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">3. Metadata (3 Lines)</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Line 1: entry coordinates (<span class="spec-token">x,y</span>). Line 2: exit coordinates (<span class="spec-token">x,y</span>). Line 3: shortest valid path using <span class="spec-token">N</span>, <span class="spec-token">E</span>, <span class="spec-token">S</span>, <span class="spec-token">W</span>.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">4. Line Endings &amp; Testing</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Every line must terminate with <span class="spec-token">\n</span>. Verify coherence and mode compliance using the provided <span class="spec-token">maze_analyzer.py</span> script.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE REFERENCE TOOL: Single-Cell 4-Bit Wall Encoding Inspector -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-ink/15 pb-3">
+              <div>
+                <h3 class="text-sm font-semibold text-ink">Single-Cell 4-Bit Wall Encoding Inspector</h3>
+                <p class="text-xs text-inkSoft mt-0.5">Interactive specification reference for a single maze cell. Bit set to <strong>1 = closed wall</strong>; bit set to <strong>0 = open passage</strong>.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="setInspectorMask(3)" class="tactile-btn px-2.5 py-1 text-[11px] font-medium">Subject Ex: <span class="font-mono">3</span></button>
+                <button type="button" onclick="setInspectorMask(10)" class="tactile-btn px-2.5 py-1 text-[11px] font-medium">Subject Ex: <span class="font-mono">A</span></button>
+                <button type="button" onclick="setInspectorMask(15)" class="tactile-btn px-2.5 py-1 text-[11px] font-medium">Closed "42": <span class="font-mono">F</span></button>
+                <button type="button" onclick="setInspectorMask(0)" class="tactile-btn px-2.5 py-1 text-[11px] font-medium">Open: <span class="font-mono">0</span></button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <!-- Single Cell Physical Diagram (5 cols) -->
+              <div class="lg:col-span-5 glass-inset p-5 flex flex-col items-center justify-center">
+                <span class="text-[11px] text-inkMuted mb-3">Click any perimeter bar to toggle wall state</span>
+                <div class="grid grid-cols-[36px_132px_36px] grid-rows-[36px_132px_36px] gap-1.5 items-center justify-items-center">
+                  <div></div>
+                  <button id="barN" type="button" onclick="toggleInspectorBit(1)" class="wall-bar w-full h-8" title="Toggle North Wall (Bit 0, Value 1)">N · 1</button>
+                  <div></div>
+
+                  <button id="barW" type="button" onclick="toggleInspectorBit(8)" class="wall-bar w-8 h-full [writing-mode:vertical-rl] rotate-180" title="Toggle West Wall (Bit 3, Value 8)">W · 8</button>
+
+                  <div id="cellCoreDisplay" class="w-full h-full glass-surface flex flex-col items-center justify-center transition-colors">
+                    <span class="text-[10px] uppercase tracking-wider text-inkMuted">Hex</span>
+                    <span id="cellCoreHex" class="font-mono text-4xl font-semibold text-ink leading-none mt-1">3</span>
+                    <span id="cellCoreType" class="text-[10.5px] text-inkSoft mt-1.5">Corner</span>
+                  </div>
+
+                  <button id="barE" type="button" onclick="toggleInspectorBit(2)" class="wall-bar w-8 h-full [writing-mode:vertical-rl]" title="Toggle East Wall (Bit 1, Value 2)">E · 2</button>
+
+                  <div></div>
+                  <button id="barS" type="button" onclick="toggleInspectorBit(4)" class="wall-bar w-full h-8" title="Toggle South Wall (Bit 2, Value 4)">S · 4</button>
+                  <div></div>
+                </div>
+              </div>
+
+              <!-- Live Readouts, Bit Switches & 0-F Bar (7 cols) -->
+              <div class="lg:col-span-7 space-y-3.5">
+                <!-- Readout Trio -->
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div class="glass-surface p-2.5 text-center">
+                    <div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Hexadecimal</div>
+                    <div id="outHex" class="font-mono text-xl font-semibold text-ink mt-0.5">3</div>
+                  </div>
+                  <div class="glass-surface p-2.5 text-center">
+                    <div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Binary (W S E N)</div>
+                    <div id="outBin" class="font-mono text-xl font-semibold text-ink tracking-widest mt-0.5">0011</div>
+                  </div>
+                  <div class="glass-surface p-2.5 text-center">
+                    <div class="text-[10.5px] uppercase tracking-wider text-inkMuted">Decimal</div>
+                    <div id="outDec" class="font-mono text-xl font-semibold text-ink mt-0.5">3</div>
+                  </div>
+                </div>
+
+                <!-- 4 Tactile Bit Toggle Switches -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button id="swW" type="button" onclick="toggleInspectorBit(8)" class="tactile-btn flex-col py-2 px-2 text-center">
+                    <span class="text-[10px] opacity-75">Bit 3 (MSB)</span>
+                    <span class="text-xs font-semibold">West [8]</span>
+                    <span id="swValW" class="font-mono text-sm font-semibold">0</span>
+                  </button>
+                  <button id="swS" type="button" onclick="toggleInspectorBit(4)" class="tactile-btn flex-col py-2 px-2 text-center">
+                    <span class="text-[10px] opacity-75">Bit 2</span>
+                    <span class="text-xs font-semibold">South [4]</span>
+                    <span id="swValS" class="font-mono text-sm font-semibold">0</span>
+                  </button>
+                  <button id="swE" type="button" onclick="toggleInspectorBit(2)" class="tactile-btn flex-col py-2 px-2 text-center">
+                    <span class="text-[10px] opacity-75">Bit 1</span>
+                    <span class="text-xs font-semibold">East [2]</span>
+                    <span id="swValE" class="font-mono text-sm font-semibold">1</span>
+                  </button>
+                  <button id="swN" type="button" onclick="toggleInspectorBit(1)" class="tactile-btn flex-col py-2 px-2 text-center">
+                    <span class="text-[10px] opacity-75">Bit 0 (LSB)</span>
+                    <span class="text-xs font-semibold">North [1]</span>
+                    <span id="swValN" class="font-mono text-sm font-semibold">1</span>
+                  </button>
+                </div>
+
+                <!-- Plain-English Interpretation -->
+                <div id="inspectorSummary" class="glass-surface border-l-2 border-l-charcoal p-3 text-xs text-inkSoft leading-relaxed"></div>
+
+                <!-- Quick-Reference 0-F Bar -->
+                <div class="space-y-1.5">
+                  <div class="text-[10.5px] font-medium uppercase tracking-wider text-inkMuted">Quick-Reference Hex Digits (0 – F)</div>
+                  <div id="hexQuickBar" class="grid grid-cols-8 sm:grid-cols-16 gap-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 3: MAZE RULES & MODES                                    -->
+        <!-- ================================================================ -->
+        <section id="sec-rules" class="doc-section space-y-4">
+          <div class="glass-panel p-4 sm:p-[18px] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xl font-semibold tracking-tight text-ink">Maze Rules &amp; Modes</h2>
+              <span class="text-[11px] font-medium text-inkSoft glass-inset px-2 py-0.5">Chapter IV.4</span>
+            </div>
+            <p class="text-[13.5px] text-inkSoft leading-relaxed">
+              Every generated maze must satisfy strict structural invariants regardless of mode, while the <span class="spec-token">PERFECT</span> configuration flag selects between a single-path perfect maze and a playable multi-route board.
+            </p>
+          </div>
+
+          <!-- Universal Structural Rules -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <h3 class="text-sm font-semibold text-ink">Universal Structural Rules (All Modes)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Seeded Randomness</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Generation must be randomized while supporting deterministic reproducibility via a seed value.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Cardinal Cell Walls</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Each cell has between 0 and 4 walls located on its cardinal faces: North, East, South, and West.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Valid Entry &amp; Exit</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Entry and exit must both exist within maze boundaries and occupy two distinct coordinates.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Closed Outer Borders</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Because entry and exit are specific interior cells, all external perimeter edges of the maze must have closed walls.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Full Connectivity</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Every corridor cell must be reachable with no isolated cells anywhere except the enclosed "42" pattern cells.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Neighbor Wall Coherence</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Adjacent cells must agree identically on their shared wall (an East wall on cell A requires a West wall on its eastern neighbor B).</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Corridor Width Limit</div>
+                <p class="text-xs text-inkSoft leading-relaxed">No large open areas: corridors cannot exceed 2 cells in width. Open <span class="spec-token">2x3</span> or <span class="spec-token">3x2</span> areas are permitted; any <span class="spec-token">3x3</span> open area is forbidden.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Embedded "42" Watermark</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Visibly draw "42" using fully closed cells (<span class="spec-token">F</span>). If the maze dimensions are too small, omit it and print an error message to the console.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Mode Comparison -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-sm font-semibold text-ink">Generation Modes Comparison</h3>
+              <div class="segmented-track" role="tablist" aria-label="Mode Comparison Filter">
+                <button type="button" data-mode-view="both" onclick="setModeView('both')" class="segmented-item is-selected">Compare Side-by-Side</button>
+                <button type="button" data-mode-view="true" onclick="setModeView('true')" class="segmented-item">PERFECT=True</button>
+                <button type="button" data-mode-view="false" onclick="setModeView('false')" class="segmented-item">PERFECT=False (Default)</button>
+              </div>
+            </div>
+
+            <div id="modeCompareGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <!-- PERFECT=True Card -->
+              <div id="cardPerfectTrue" class="glass-surface p-4 space-y-2.5 border-t-2 border-t-charcoal">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-sm font-semibold text-ink"><span class="spec-token">PERFECT=True</span></h4>
+                  <span class="text-[11px] font-medium text-inkSoft glass-inset px-2 py-0.5">Academic / Single-Path Maze</span>
+                </div>
+                <p class="text-xs text-inkSoft leading-relaxed">
+                  Constructs a classic perfect maze corresponding mathematically to a spanning tree over all non-"42" grid cells.
+                </p>
+                <ul class="space-y-1.5 text-xs text-inkSoft">
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><strong>Unique Solution:</strong> Exactly one simple path exists between <span class="spec-token">ENTRY</span> and <span class="spec-token">EXIT</span>.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><strong>Zero Loops:</strong> No cycles anywhere in the maze structure.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><strong>Branching Dead-Ends:</strong> Every corridor deviating from the solution path terminates in a dead-end.</span></li>
+                </ul>
+              </div>
+
+              <!-- PERFECT=False Card -->
+              <div id="cardPerfectFalse" class="glass-surface p-4 space-y-2.5 border-t-2 border-t-accentSage">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-sm font-semibold text-ink"><span class="spec-token">PERFECT=False</span> (Default)</h4>
+                  <span class="text-[11px] font-medium text-accentSage glass-inset px-2 py-0.5">Playable Multi-Route Board</span>
+                </div>
+                <p class="text-xs text-inkSoft leading-relaxed">
+                  Produces a board directly usable by a Pac-Man-like game where navigation offers multiple escape paths.
+                </p>
+                <ul class="space-y-1.5 text-xs text-inkSoft">
+                  <li class="flex items-start gap-2"><span class="text-accentSage font-semibold">•</span><span><strong>Full Corridor Reachability:</strong> Every corridor is connected so the entire board can be filled with pac-gums and remains winnable.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-accentSage font-semibold">•</span><span><strong>Open Corners &amp; Center:</strong> All four corners (ghosts and super-pac-gums) and the center (player start) must be open corridors.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-accentRust font-semibold">•</span><span><strong>At Least Two Independent Routes:</strong> Must contain multiple loops; a perfect maze—or a perfect maze with only one wall removed (a single loop)—is not acceptable.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-accentOchre font-semibold">•</span><span><strong>Minimal Dead-Ends:</strong> Dead-ends must remain rare (a couple tolerated); eliminating all dead-ends qualifies for bonus credit.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conceptual Background (Plain prose only — NO code or pseudocode) -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink">Conceptual Background</h3>
+              <button type="button" onclick="navigateTo('checklist')" class="tactile-btn px-2.5 py-1 text-xs font-medium">Browse Reference Sites →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="glass-surface p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-ink">Graph Theory &amp; Spanning Trees</div>
+                <p class="text-xs text-inkSoft leading-relaxed">
+                  A maze grid can be viewed as a graph where cells are vertices and open passages between neighbors are edges. A spanning tree connects all reachable vertices using the minimum number of edges without creating cycles, directly matching the <span class="spec-token">PERFECT=True</span> requirement. Classic spanning-tree approaches include recursive backtracking, Prim's, and Kruskal's algorithms.
+                </p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-ink">Braiding &amp; Loop Creation</div>
+                <p class="text-xs text-inkSoft leading-relaxed">
+                  For <span class="spec-token">PERFECT=False</span>, selectively removing additional internal walls converts dead-ends into loops (a technique known in maze theory as braiding). Careful constraint checks ensure added openings create multiple independent routes while preserving external borders, protecting the "42" cells, and never forming forbidden <span class="spec-token">3x3</span> open rooms.
+                </p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-ink">Shortest-Path Graph Traversal</div>
+                <p class="text-xs text-inkSoft leading-relaxed">
+                  Because every passage step between neighboring cells carries equal distance, computing the required <span class="spec-token">N</span>/<span class="spec-token">E</span>/<span class="spec-token">S</span>/<span class="spec-token">W</span> output path is an unweighted shortest-path problem. Level-order graph traversal guarantees finding an optimal shortest path even when multiple loops exist. Study external references in Section 6 for formal algorithm details.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 4: DISPLAY & PACKAGING                                   -->
+        <!-- ================================================================ -->
+        <section id="sec-display" class="doc-section space-y-4">
+          <div class="glass-panel p-4 sm:p-[18px] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xl font-semibold tracking-tight text-ink">Display &amp; Packaging</h2>
+              <span class="text-[11px] font-medium text-inkSoft glass-inset px-2 py-0.5">Chapters V &amp; VI</span>
+            </div>
+            <p class="text-[13.5px] text-inkSoft leading-relaxed">
+              Your application must visually render the maze with live user controls while keeping the core generation engine isolated inside a standalone, pip-installable, properly licensed Python package.
+            </p>
+          </div>
+
+          <!-- Visual Representation Options (Chapter V) -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3.5">
+            <h3 class="text-sm font-semibold text-ink">Visual Representation &amp; User Interactions (Chapter V)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="glass-surface p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-ink">Rendering Choices (Pick One)</div>
+                <ul class="space-y-1.5 text-xs text-inkSoft">
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><strong>Terminal ASCII Rendering:</strong> Render directly inside the terminal using text/Unicode characters and terminal colors.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><strong>MiniLibX (MLX) Window:</strong> Render graphically in a window using the MiniLibX library.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span><strong>Visual Clarity:</strong> Walls, entry cell, exit cell, the "42" pattern, and the shortest solution path must all be clearly distinguishable.</span></li>
+                </ul>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-ink">Mandatory Runtime Interactions</div>
+                <ol class="space-y-1.5 text-xs text-inkSoft list-decimal list-inside">
+                  <li>Re-generate a new maze and update the live display.</li>
+                  <li>Show or hide a valid shortest path from entry to exit.</li>
+                  <li>Change or cycle the maze wall colors.</li>
+                </ol>
+                <p class="text-xs text-inkMuted pt-1">
+                  <strong>Optional:</strong> Dedicated color selection for the "42" pattern and any additional interactive display features.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reusable Module & Packaging Requirements (Chapter VI) -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3.5">
+            <h3 class="text-sm font-semibold text-ink">Reusable Module &amp; Package Distribution (Chapter VI)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="glass-surface p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-ink">Architecture &amp; Build Artifact</div>
+                <ul class="space-y-1.5 text-xs text-inkSoft">
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>Encapsulate maze generation inside a single unique class (e.g., <span class="spec-token">MazeGenerator</span>) within a standalone importable module.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>Build a single pip-installable archive named <span class="spec-token">mazegen-*</span> (<span class="spec-token">.whl</span> or <span class="spec-token">.tar.gz</span>, e.g., <span class="spec-token">mazegen-1.0.0-py3-none-any.whl</span>) placed at the root of the Git repository.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>Commit all build metadata and source files so an evaluator can rebuild the package from scratch in a clean virtual environment.</span></li>
+                </ul>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-ink">Required Module Documentation</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Include concise usage documentation inside both the reusable package and the root <span class="spec-token">README.md</span> explaining:</p>
+                <ul class="space-y-1.5 text-xs text-inkSoft">
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>How to instantiate and invoke the generator (with at least a basic usage overview).</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>How to pass custom parameters (such as dimensions or seed).</span></li>
+                  <li class="flex items-start gap-2"><span class="text-ink font-semibold">•</span><span>How to access the generated maze structure (need not match the hexadecimal output file format) and at least one solution.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Software Licensing Requirement -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-2 border-l-2 border-l-accentOchre">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink">Software Licensing Requirement (<span class="spec-token">LICENSE.md</span>)</h3>
+              <span class="text-[11px] text-inkMuted">Repository Root</span>
+            </div>
+            <p class="text-xs text-inkSoft leading-relaxed">
+              Because the maze generator module is intended to be reused in a subsequent project, you must include a <span class="spec-token">LICENSE.md</span> file at the root of your repository. Choosing and writing an appropriate license is part of the assignment; the license you choose must explicitly permit the reuse and distribution of your maze generator by later projects that build upon it.
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 5: README, BONUSES & DEFENSE                             -->
+        <!-- ================================================================ -->
+        <section id="sec-readme" class="doc-section space-y-4">
+          <div class="glass-panel p-4 sm:p-[18px] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xl font-semibold tracking-tight text-ink">README, Bonuses &amp; Defense</h2>
+              <span class="text-[11px] font-medium text-inkSoft glass-inset px-2 py-0.5">Chapters VII – IX</span>
+            </div>
+            <p class="text-[13.5px] text-inkSoft leading-relaxed">
+              Complete project documentation, optional bonus extensions, and expectations for Git submission and peer evaluation.
+            </p>
+          </div>
+
+          <!-- README.md Requirements (Chapter VII) -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink"><span class="spec-token">README.md</span> Requirements (Chapter VII)</h3>
+              <span class="text-[11px] text-inkMuted">English recommended (or main campus language)</span>
+            </div>
+
+            <div class="glass-surface p-3 border-l-2 border-l-charcoal">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted mb-1">Mandatory Italicized First Line</div>
+              <p class="text-xs italic text-ink">
+                This project has been created as part of the 42 curriculum by &lt;login1&gt;[, &lt;login2&gt;[, &lt;login3&gt;[...]]].
+              </p>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th class="w-56">Required Section</th>
+                    <th>Expected Content</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-medium text-ink">Description</td>
+                    <td class="text-inkSoft">Clear presentation of the project, its goal, and a concise overview.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium text-ink">Instructions</td>
+                    <td class="text-inkSoft">Relevant steps for installation, building, and running the program.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium text-ink">Configuration File Format</td>
+                    <td class="text-inkSoft">Complete structure and format of your configuration file, including any optional keys.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium text-ink">Algorithm &amp; Rationale</td>
+                    <td class="text-inkSoft">Which maze generation algorithm you selected and why you chose it.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium text-ink">Reusable Code Guide</td>
+                    <td class="text-inkSoft">Which portion of your code is reusable (<span class="spec-token">mazegen</span>) and how external projects instantiate, configure, and query it.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium text-ink">Team &amp; Project Management</td>
+                    <td class="text-inkSoft">Team member roles, anticipated planning and how it evolved, what worked well and what could be improved, and specific tools used.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium text-ink">Resources &amp; AI Disclosure</td>
+                    <td class="text-inkSoft">Classic references (articles, documentation, tutorials) plus an explicit description of how AI was used, specifying exact tasks and project parts.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-medium text-ink">Advanced / Bonus Features</td>
+                    <td class="text-inkSoft">Describe any implemented extras (multiple algorithms, display options, animations, zero dead-ends).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bonus Opportunities (Chapter VIII) -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <h3 class="text-sm font-semibold text-ink">Bonus Opportunities (Chapter VIII)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-accentOchre">Zero Dead-Ends Playable Board</div>
+                <p class="text-xs text-inkSoft leading-relaxed">In default <span class="spec-token">PERFECT=False</span> mode, produce a fully braided board with zero dead-ends so a player is never trapped. Confirmed via <span class="spec-token">maze_analyzer.py</span> with <span class="spec-token">--max-dead-ends 0</span>.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-accentOchre">Multiple Generation Algorithms</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Support selecting between multiple distinct maze generation algorithms (for example via configuration or runtime interface).</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-accentOchre">Generation Animation</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Animate the maze generation steps in real time as corridors and walls are carved.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submission & Peer Evaluation (Chapter IX) -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <h3 class="text-sm font-semibold text-ink">Submission &amp; Peer Evaluation (Chapter IX)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Git Repository Only</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Only work committed inside your Git repository is evaluated during the defense. Double-check all mandatory filenames before pushing.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Fresh Virtual Environment Rebuild</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Expect to create a clean virtual environment, install build tools, and rebuild your <span class="spec-token">mazegen-*</span> package directly from your committed sources.</p>
+              </div>
+              <div class="glass-surface p-3.5 space-y-1">
+                <div class="text-xs font-semibold text-ink">Live Modification Exercise</div>
+                <p class="text-xs text-inkSoft leading-relaxed">Be prepared to perform a brief live change within a few minutes (minor behavior tweak, display adjustment, or small data structure update) to verify understanding.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SECTION 6: CHECKLIST & REFERENCE SITES                           -->
+        <!-- ================================================================ -->
+        <section id="sec-checklist" class="doc-section space-y-4">
+          <!-- Checklist Header & Controls -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-semibold tracking-tight text-ink">Checklist &amp; Reference Sites</h2>
+                <p class="text-xs text-inkSoft mt-0.5">Track your completion of every assignment requirement (saved automatically in this browser) and explore authoritative external study material.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="segmented-track" role="tablist" aria-label="Checklist Filter">
+                  <button type="button" data-filter="all" onclick="setChecklistFilter('all')" class="segmented-item is-selected">All</button>
+                  <button type="button" data-filter="remaining" onclick="setChecklistFilter('remaining')" class="segmented-item">Remaining</button>
+                  <button type="button" data-filter="completed" onclick="setChecklistFilter('completed')" class="segmented-item">Completed</button>
+                </div>
+
+                <!-- Safe inline confirmation (no window.confirm) -->
+                <button id="resetInitBtn" type="button" onclick="toggleResetConfirm(true)" class="tactile-btn px-2.5 py-1.5 text-xs font-medium text-accentRust">Reset Checklist</button>
+                <div id="resetConfirmWrap" class="hidden items-center gap-1.5 glass-surface px-2.5 py-1 border-accentRust/40">
+                  <span class="text-[11px] font-medium text-accentRust">Clear all?</span>
+                  <button type="button" onclick="confirmResetChecklist()" class="tactile-btn is-selected px-2 py-0.5 text-[11px]">Confirm</button>
+                  <button type="button" onclick="toggleResetConfirm(false)" class="tactile-btn px-2 py-0.5 text-[11px]">Cancel</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Progress Strip -->
+            <div class="flex items-center gap-3 pt-1">
+              <div class="flex-1 h-2 glass-inset overflow-hidden p-[1px]">
+                <div id="mainProgressBar" class="h-full bg-charcoal rounded-[2px] transition-all duration-200" style="width: 0%"></div>
+              </div>
+              <span id="mainProgressLabel" class="text-xs font-semibold text-ink shrink-0">0 / 26 completed (0%)</span>
+            </div>
+          </div>
+
+          <!-- 5 Categorized Checklist Groups -->
+          <div id="checklistContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+          <!-- Curated External Reference Sites -->
+          <div class="glass-panel p-4 sm:p-[18px] space-y-4">
+            <div class="border-b border-ink/15 pb-2.5">
+              <h3 class="text-base font-semibold text-ink">Curated External Reference Sites</h3>
+              <p class="text-xs text-inkSoft mt-0.5">Authoritative documentation and articles for learning each concept, standard, and tool independently.</p>
+            </div>
+
+            <!-- Group 1: Maze Generation & Graph Theory -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Maze Generation &amp; Graph Theory</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a href="https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Jamis Buck — Maze Generation: Algorithm Recap</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Concise overview comparing recursive backtracking, Prim's, Kruskal's, and other maze generation techniques and their structural biases.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap</span>
+                </a>
+
+                <a href="https://en.wikipedia.org/wiki/Maze_generation_algorithm" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Wikipedia — Maze Generation Algorithm</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Encyclopedic reference on graph-theory-based maze generation methods, spanning trees, and cycle properties.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">en.wikipedia.org/wiki/Maze_generation_algorithm</span>
+                </a>
+
+                <a href="https://en.wikipedia.org/wiki/Spanning_tree" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Wikipedia — Spanning Tree</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Mathematical definition and properties of spanning trees—the foundational graph structure behind perfect mazes.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">en.wikipedia.org/wiki/Spanning_tree</span>
+                </a>
+
+                <a href="https://www.redblobgames.com/pathfinding/a-star/introduction.html" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Red Blob Games — Pathfinding &amp; BFS</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Visual, interactive explanation of Breadth-First Search and path reconstruction on uniform-cost grids.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">redblobgames.com/pathfinding/a-star/introduction.html</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Group 2: Python Standards, Typing & Linting -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Python Standards, Typing &amp; Linting</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <a href="https://docs.python.org/3/library/typing.html" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Python 3 Docs — typing Module</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Official Python 3.10+ reference for type annotations, generics, and static typing conventions.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">docs.python.org/3/library/typing.html</span>
+                </a>
+
+                <a href="https://docs.python.org/3/library/pdb.html" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Python Docs — pdb Debugger</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Official documentation for Python's interactive debugger required by the <span class="spec-token">debug</span> Makefile target.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">docs.python.org/3/library/pdb.html</span>
+                </a>
+
+                <a href="https://flake8.pycqa.org/en/latest/" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Flake8 Documentation</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Style guide enforcement, rule references, and CLI usage for passing mandatory lint checks.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">flake8.pycqa.org/en/latest/</span>
+                </a>
+
+                <a href="https://mypy.readthedocs.io/en/stable/" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Mypy Static Type Checker</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Complete guide to type checking flags, strict mode, and diagnosing static type errors.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">mypy.readthedocs.io/en/stable/</span>
+                </a>
+
+                <a href="https://peps.python.org/pep-0257/" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">PEP 257 — Docstring Conventions</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Standard Python guidelines for formatting module, class, and function docstrings.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">peps.python.org/pep-0257/</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Group 3: Packaging, Make & Licensing -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Packaging, Make &amp; Licensing</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">PyPA — Packaging Python Projects</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Official guide to building standard <span class="spec-token">.whl</span> and <span class="spec-token">.tar.gz</span> distributions installable by <span class="spec-token">pip</span>.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">packaging.python.org/en/latest/tutorials/packaging-projects/</span>
+                </a>
+
+                <a href="https://www.gnu.org/software/make/manual/make.html" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">GNU Make Manual</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Authoritative reference for writing clean <span class="spec-token">Makefile</span> targets, variables, and phony rules.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">gnu.org/software/make/manual/make.html</span>
+                </a>
+
+                <a href="https://choosealicense.com/" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Choose an Open Source License</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Clear comparison of software licenses to select an appropriate <span class="spec-token">LICENSE.md</span> allowing reuse and distribution.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">choosealicense.com/</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Group 4: Testing & Visualization -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Testing &amp; Visualization</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <a href="https://docs.pytest.org/en/stable/" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Pytest Documentation</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Framework documentation for writing thorough local unit tests covering maze invariants and edge cases.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">docs.pytest.org/en/stable/</span>
+                </a>
+
+                <a href="https://docs.python.org/3/howto/curses.html" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">Python curses &amp; Terminal Control</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Official Python guide for interactive terminal rendering, screen updates, colors, and keyboard handling.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">docs.python.org/3/howto/curses.html</span>
+                </a>
+
+                <a href="https://harm-smits.github.io/42docs/libs/minilibx" target="_blank" rel="noopener noreferrer" class="resource-card">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">42 Docs — MiniLibX Overview</span>
+                      <span class="text-xs text-inkMuted shrink-0">↗</span>
+                    </div>
+                    <p class="text-xs text-inkSoft mt-1 leading-relaxed">Community reference covering MiniLibX windows, image buffers, colors, and event hooks.</p>
+                  </div>
+                  <span class="font-mono text-[10.5px] text-inkMuted truncate">harm-smits.github.io/42docs/libs/minilibx</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Compact Section Pagination Footer -->
+        <footer class="mt-6 pt-3.5 border-t border-ink/15 flex items-center justify-between gap-3">
+          <button id="prevSectionBtn" type="button" onclick="stepSection(-1)" class="tactile-btn px-3 py-1.5 text-xs font-medium">← Previous</button>
+          <span class="text-[11px] text-inkMuted hidden sm:inline">A-Maze-ing Specification Reference · v2.3</span>
+          <button id="nextSectionBtn" type="button" onclick="stepSection(1)" class="tactile-btn px-3 py-1.5 text-xs font-medium">Next →</button>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- INTERACTIVE REFERENCE LOGIC (NO MAZE GENERATOR / NO SOLUTIONS)         -->
+  <!-- ====================================================================== -->
+  <script>
+    /* ========================================================================
+       1. NAVIGATION & MOBILE DRAWER
+    ======================================================================== */
+    const SECTIONS = [
+      { id: 'overview', title: 'Overview & Standards' },
+      { id: 'config',   title: 'Config & Output Format' },
+      { id: 'rules',    title: 'Maze Rules & Modes' },
+      { id: 'display',  title: 'Display & Packaging' },
+      { id: 'readme',   title: 'README, Bonuses & Defense' },
+      { id: 'checklist', title: 'Checklist & Reference Sites' },
+    ];
+
+    let currentSectionId = 'overview';
+
+    const sidebarEl = document.getElementById('sidebar');
+    const backdropEl = document.getElementById('sidebarBackdrop');
+
+    function openMobileSidebar() {
+      sidebarEl.classList.remove('-translate-x-full');
+      backdropEl.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      sidebarEl.classList.add('-translate-x-full');
+      backdropEl.classList.add('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    backdropEl.addEventListener('click', closeMobileSidebar);
+
+    function navigateTo(sectionId) {
+      const target = SECTIONS.find((s) => s.id === sectionId);
+      if (!target) return;
+
+      currentSectionId = sectionId;
+
+      SECTIONS.forEach((s) => {
+        const panel = document.getElementById(`sec-${s.id}`);
+        if (panel) panel.classList.toggle('active', s.id === sectionId);
+      });
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.nav === sectionId);
+      });
+
+      const titleEl = document.getElementById('utilitySectionTitle');
+      if (titleEl) titleEl.textContent = target.title;
+
+      const idx = SECTIONS.findIndex((s) => s.id === sectionId);
+      document.getElementById('prevSectionBtn').disabled = idx === 0;
+      document.getElementById('nextSectionBtn').disabled = idx === SECTIONS.length - 1;
+
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stepSection(delta) {
+      const idx = SECTIONS.findIndex((s) => s.id === currentSectionId) + delta;
+      if (idx >= 0 && idx < SECTIONS.length) {
+        navigateTo(SECTIONS[idx].id);
+      }
+    }
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+    });
+
+    /* ========================================================================
+       2. QUICK SPECIFICATION SEARCH (TOP UTILITY BAR)
+    ======================================================================== */
+    const SEARCH_INDEX = [
+      { label: 'CLI Invocation (a_maze_ing.py)', section: 'overview', keywords: 'cli command line a_maze_ing.py config.txt argument errors crash' },
+      { label: 'Code Quality Standards (Python 3.10+, flake8, mypy, PEP 257)', section: 'overview', keywords: 'python 3.10 flake8 mypy typing pep 257 docstrings context managers pytest unittest gitignore venv' },
+      { label: 'Required Makefile Targets (install, run, debug, clean, lint)', section: 'overview', keywords: 'makefile install run debug pdb clean lint lint-strict flags' },
+      { label: 'Academic Integrity & AI Policy', section: 'overview', keywords: 'ai policy ethics peer review chapter ii' },
+      { label: 'Configuration Keys (WIDTH, HEIGHT, ENTRY, EXIT, OUTPUT_FILE, PERFECT)', section: 'config', keywords: 'config width height entry exit output_file perfect comments key value' },
+      { label: 'Output File Structure & maze_analyzer.py', section: 'config', keywords: 'output file hexadecimal matrix empty line n e s w newline maze_analyzer.py' },
+      { label: 'Single-Cell 4-Bit Wall Encoding Inspector', section: 'config', keywords: 'bitmask hex 4-bit north east south west 0011 1010 wall encoding' },
+      { label: 'Universal Maze Structural Rules (3x3 limit, 42 pattern, coherence)', section: 'rules', keywords: 'seed coherence borders connectivity 3x3 open area 42 watermark closed' },
+      { label: 'PERFECT=True vs PERFECT=False Mode Comparison', section: 'rules', keywords: 'perfect true false default spanning tree loops corners center pac-man dead-ends' },
+      { label: 'Conceptual Background (Graph Theory, Braiding, Shortest Path)', section: 'rules', keywords: 'graph theory spanning tree braiding shortest path bfs traversal' },
+      { label: 'Display Options (Terminal ASCII & MiniLibX) & Interactions', section: 'display', keywords: 'visual display ascii terminal minilibx mlx regenerate path colors' },
+      { label: 'Reusable Module (mazegen-*) & Packaging', section: 'display', keywords: 'mazegen wheel whl tar.gz pip reusable class mazegenerator build venv' },
+      { label: 'Software License Requirement (LICENSE.md)', section: 'display', keywords: 'license.md licensing reuse distribution open source' },
+      { label: 'README.md Mandatory Header & Required Sections', section: 'readme', keywords: 'readme.md curriculum description instructions team management ai disclosure' },
+      { label: 'Bonus Opportunities (--max-dead-ends 0, algorithms, animation)', section: 'readme', keywords: 'bonus max-dead-ends 0 multiple algorithms animation' },
+      { label: 'Submission & Peer Evaluation Defense', section: 'readme', keywords: 'submission defense peer evaluation live modification git repository' },
+      { label: 'Interactive Assignment Checklist', section: 'checklist', keywords: 'checklist progress verify remaining completed' },
+      { label: 'Curated External Reference Sites', section: 'checklist', keywords: 'references jamis buck wikipedia red blob pypa gnu make choosealicense pytest curses minilibx' },
+    ];
+
+    const searchInput = document.getElementById('quickSearchInput');
+    const searchResults = document.getElementById('quickSearchResults');
+
+    if (searchInput && searchResults) {
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) {
+          searchResults.classList.add('hidden');
+          searchResults.innerHTML = '';
+          return;
+        }
+        const matches = SEARCH_INDEX.filter(
+          (item) => item.label.toLowerCase().includes(q) || item.keywords.includes(q)
+        ).slice(0, 7);
+
+        if (matches.length === 0) {
+          searchResults.innerHTML = '<div class="px-2.5 py-2 text-xs text-inkMuted">No matching specification topics.</div>';
+        } else {
+          searchResults.innerHTML = '';
+          matches.forEach((item) => {
+            const secObj = SECTIONS.find((s) => s.id === item.section);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-2.5 py-1.5 rounded-[3px] hover:bg-charcoal hover:text-ivory transition-colors flex items-center justify-between gap-2 text-xs cursor-pointer';
+            btn.innerHTML = `<span class="truncate font-medium">${item.label}</span><span class="text-[10px] opacity-70 shrink-0">${secObj ? secObj.title : ''}</span>`;
+            btn.addEventListener('click', () => {
+              navigateTo(item.section);
+              searchInput.value = '';
+              searchResults.classList.add('hidden');
+            });
+            searchResults.appendChild(btn);
+          });
+        }
+        searchResults.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+          searchResults.classList.add('hidden');
+        }
+      });
+    }
+
+    /* ========================================================================
+       3. SINGLE-CELL 4-BIT WALL ENCODING INSPECTOR (SECTION 2)
+          Pure bitmask specification decoder (not a maze generator/solver).
+    ======================================================================== */
+    let cellMask = 3; // Starts on Subject Example: 3 (binary 0011 -> N & E closed, S & W open)
+
+    function toggleInspectorBit(bit) {
+      cellMask ^= bit;
+      renderWallInspector();
+    }
+
+    function setInspectorMask(val) {
+      cellMask = val & 0xF;
+      renderWallInspector();
+    }
+
+    function renderWallInspector() {
+      const n = Boolean(cellMask & 1);
+      const e = Boolean(cellMask & 2);
+      const s = Boolean(cellMask & 4);
+      const w = Boolean(cellMask & 8);
+
+      const hexStr = cellMask.toString(16).toUpperCase();
+      const binStr = cellMask.toString(2).padStart(4, '0');
+      const closedCount = (n ? 1 : 0) + (e ? 1 : 0) + (s ? 1 : 0) + (w ? 1 : 0);
+
+      document.getElementById('cellCoreHex').textContent = hexStr;
+      document.getElementById('outHex').textContent = hexStr;
+      document.getElementById('outBin').textContent = binStr;
+      document.getElementById('outDec').textContent = String(cellMask);
+
+      // Update center cell classification
+      const coreEl = document.getElementById('cellCoreDisplay');
+      const coreType = document.getElementById('cellCoreType');
+      const coreHex = document.getElementById('cellCoreHex');
+
+      if (cellMask === 15) {
+        coreEl.style.background = '#3A3730';
+        coreHex.style.color = '#F5F2E9';
+        coreType.style.color = 'rgba(245, 242, 233, 0.78)';
+        coreType.textContent = 'Fully closed ("42")';
+      } else {
+        coreEl.style.background = '';
+        coreHex.style.color = '';
+        coreType.style.color = '';
+        if (closedCount === 3) coreType.textContent = 'Dead-end (3 walls)';
+        else if (closedCount === 2) coreType.textContent = ((n && s) || (e && w)) ? 'Corridor (2 walls)' : 'Corner (2 walls)';
+        else if (closedCount === 1) coreType.textContent = 'T-junction (1 wall)';
+        else coreType.textContent = 'Open intersection';
+      }
+
+      // Update perimeter bars & bit switches
+      const bindings = [
+        { bar: 'barN', sw: 'swN', val: 'swValN', closed: n, extra: 'w-full h-8' },
+        { bar: 'barE', sw: 'swE', val: 'swValE', closed: e, extra: 'w-8 h-full [writing-mode:vertical-rl]' },
+        { bar: 'barS', sw: 'swS', val: 'swValS', closed: s, extra: 'w-full h-8' },
+        { bar: 'barW', sw: 'swW', val: 'swValW', closed: w, extra: 'w-8 h-full [writing-mode:vertical-rl] rotate-180' },
+      ];
+
+      bindings.forEach((b) => {
+        const barEl = document.getElementById(b.bar);
+        const swEl = document.getElementById(b.sw);
+        document.getElementById(b.val).textContent = b.closed ? '1' : '0';
+
+        barEl.className = `wall-bar ${b.extra} ${b.closed ? 'wall-bar-closed' : 'wall-bar-open'}`;
+        swEl.classList.toggle('is-selected', b.closed);
+      });
+
+      // Plain-English explanation
+      const closedList = [];
+      const openList = [];
+      if (n) closedList.push('North (bit 0)'); else openList.push('North');
+      if (e) closedList.push('East (bit 1)'); else openList.push('East');
+      if (s) closedList.push('South (bit 2)'); else openList.push('South');
+      if (w) closedList.push('West (bit 3)'); else openList.push('West');
+
+      let subjectNote = '';
+      if (cellMask === 3) {
+        subjectNote = ' Matches specification example 3 (binary 0011): walls are open to the South and West, closed to the North and East.';
+      } else if (cellMask === 10) {
+        subjectNote = ' Matches specification example A (binary 1010): East and West walls are closed; North and South are open.';
+      } else if (cellMask === 15) {
+        subjectNote = ' All four walls are closed, used for cells forming the embedded "42" pattern.';
+      }
+
+      document.getElementById('inspectorSummary').innerHTML =
+        `Digit <span class="spec-token">${hexStr}</span> (binary <span class="spec-token">${binStr}</span>, decimal ${cellMask}): ` +
+        `<strong>Closed walls:</strong> ${closedList.length ? closedList.join(', ') : 'None'}. ` +
+        `<strong>Open passages:</strong> ${openList.length ? openList.join(', ') : 'None'}.${subjectNote}`;
+
+      // Build or refresh 0-F quick bar
+      const quickBar = document.getElementById('hexQuickBar');
+      if (!quickBar.children.length) {
+        for (let i = 0; i < 16; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.hexVal = String(i);
+          btn.textContent = i.toString(16).toUpperCase();
+          btn.className = 'tactile-btn py-1 text-xs font-mono font-medium';
+          btn.addEventListener('click', () => setInspectorMask(i));
+          quickBar.appendChild(btn);
+        }
+      }
+      Array.from(quickBar.children).forEach((btn) => {
+        btn.classList.toggle('is-selected', Number(btn.dataset.hexVal) === cellMask);
+      });
+    }
+
+    /* ========================================================================
+       4. MODE COMPARISON SEGMENTED TOGGLE (SECTION 3)
+    ======================================================================== */
+    function setModeView(mode) {
+      document.querySelectorAll('[data-mode-view]').forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.modeView === mode);
+      });
+
+      const grid = document.getElementById('modeCompareGrid');
+      const cardT = document.getElementById('cardPerfectTrue');
+      const cardF = document.getElementById('cardPerfectFalse');
+
+      if (mode === 'both') {
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3.5';
+        cardT.classList.remove('hidden');
+        cardF.classList.remove('hidden');
+      } else if (mode === 'true') {
+        grid.className = 'grid grid-cols-1 gap-3.5';
+        cardT.classList.remove('hidden');
+        cardF.classList.add('hidden');
+      } else {
+        grid.className = 'grid grid-cols-1 gap-3.5';
+        cardT.classList.add('hidden');
+        cardF.classList.remove('hidden');
+      }
+    }
+
+    /* ========================================================================
+       5. PERSISTENT 26-ITEM ASSIGNMENT CHECKLIST (SECTION 6)
+    ======================================================================== */
+    const CHECKLIST_STORAGE_KEY = 'amazeing_v23_academic_checklist';
+
+    // 26 concise, actionable requirements across 5 categories (5 + 5 + 6 + 5 + 5 = 26)
+    const CHECKLIST_GROUPS = [
+      {
+        title: 'Setup & Standards',
+        items: [
+          { id: 's1_py', text: 'Project targets Python 3.10+ inside an isolated virtual environment with a .gitignore file.' },
+          { id: 's1_cli', text: 'Main script is named a_maze_ing.py, accepts one config file argument, and handles all errors without crashing.' },
+          { id: 's1_lint', text: 'All source files pass flake8 and mypy with the mandatory flags (and checked with mypy --strict).' },
+          { id: 's1_docs', text: 'Functions and classes include type hints, PEP 257 docstrings, and context managers for resource cleanup.' },
+          { id: 's1_make', text: 'Makefile provides install, run, debug (pdb), clean, and lint rules.' },
+        ],
+      },
+      {
+        title: 'Configuration & Output',
+        items: [
+          { id: 's2_parse', text: 'Parser reads KEY=VALUE pairs, ignores lines starting with #, and validates all values gracefully.' },
+          { id: 's2_keys', text: 'Supports mandatory keys WIDTH, HEIGHT, ENTRY, EXIT, OUTPUT_FILE, and PERFECT.' },
+          { id: 's2_def', text: 'A working default configuration file is committed in the Git repository.' },
+          { id: 's2_out', text: 'Output file writes row-by-row 4-bit hex digits, one blank line, entry, exit, shortest N/E/S/W path, and trailing newlines.' },
+          { id: 's2_anlz', text: 'Generated output files pass validation with the provided maze_analyzer.py script.' },
+        ],
+      },
+      {
+        title: 'Maze Logic & Modes',
+        items: [
+          { id: 's3_seed', text: 'Maze generation is randomized yet reproducible via a seed.' },
+          { id: 's3_bounds', text: 'Entry and exit are distinct and within bounds; external outer perimeter walls remain closed.' },
+          { id: 's3_coh', text: 'Shared walls are coherent between every pair of neighboring cells; all corridor cells are connected.' },
+          { id: 's3_width', text: 'Corridor widths never exceed 2 cells (no 3x3 or larger open areas).' },
+          { id: 's3_42', text: 'Visible "42" pattern rendered with fully closed (F) cells, or omitted with a console error if grid is too small.' },
+          { id: 's3_modes', text: 'PERFECT=True yields a unique loop-free path; PERFECT=False yields open corners & center, at least 2 independent routes, and rare dead-ends.' },
+        ],
+      },
+      {
+        title: 'Display & Packaging',
+        items: [
+          { id: 's4_vis', text: 'Visualizes walls, entry, exit, "42" pattern, and solution path via Terminal ASCII or MiniLibX.' },
+          { id: 's4_ctrl', text: 'Runtime controls support re-generating the maze, toggling shortest path visibility, and changing wall colors.' },
+          { id: 's4_mod', text: 'Maze generation is encapsulated in a single reusable class inside a standalone importable module.' },
+          { id: 's4_pkg', text: 'Built mazegen-* (.whl or .tar.gz) package is placed at repository root alongside all build sources.' },
+          { id: 's4_lic', text: 'LICENSE.md is placed at repository root explicitly permitting reuse and distribution by later projects.' },
+        ],
+      },
+      {
+        title: 'Documentation & Defense',
+        items: [
+          { id: 's5_hdr', text: 'README.md begins with the exact italicized 42 curriculum attribution line.' },
+          { id: 's5_sec', text: 'README.md covers Description, Instructions, Config Format, Algorithm & Rationale, Reusable Module Usage, and Team Management.' },
+          { id: 's5_ai', text: 'README.md Resources section lists references and clearly discloses how AI was used per task and project part.' },
+          { id: 's5_venv', text: 'Verified rebuilding and installing mazegen-* from source inside a brand-new virtual environment.' },
+          { id: 's5_def', text: 'Local unit tests pass and every team member can explain and live-modify the implementation during peer evaluation.' },
+        ],
+      },
+    ];
+
+    let checklistState = {};
+    let checklistFilter = 'all';
+
+    function loadChecklistState() {
+      try {
+        const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+        checklistState = raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        checklistState = {};
+      }
+    }
+
+    function saveChecklistState() {
+      try {
+        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checklistState));
+      } catch (err) {
+        // Ignore storage restrictions gracefully
+      }
+    }
+
+    function setChecklistFilter(filterMode) {
+      checklistFilter = filterMode;
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.filter === filterMode);
+      });
+      renderChecklist();
+    }
+
+    function updateProgressDisplays() {
+      const allIds = CHECKLIST_GROUPS.flatMap((g) => g.items.map((i) => i.id));
+      const total = allIds.length;
+      const completed = allIds.filter((id) => Boolean(checklistState[id])).length;
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('sidebarProgressCount').textContent = `${completed} / ${total} completed`;
+      document.getElementById('sidebarProgressBar').style.width = `${pct}%`;
+      document.getElementById('sidebarProgressPct').textContent = `${pct}%`;
+
+      document.getElementById('utilityProgressText').textContent = `${completed} / ${total} completed`;
+      document.getElementById('mobileProgressText').textContent = `${completed} / ${total}`;
+
+      document.getElementById('mainProgressBar').style.width = `${pct}%`;
+      document.getElementById('mainProgressLabel').textContent = `${completed} / ${total} completed (${pct}%)`;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+
+      let visibleItemCount = 0;
+
+      CHECKLIST_GROUPS.forEach((group, groupIdx) => {
+        const doneInGroup = group.items.filter((i) => Boolean(checklistState[i.id])).length;
+        const filteredItems = group.items.filter((item) => {
+          const isDone = Boolean(checklistState[item.id]);
+          if (checklistFilter === 'remaining') return !isDone;
+          if (checklistFilter === 'completed') return isDone;
+          return true;
+        });
+
+        if (filteredItems.length === 0) return;
+        visibleItemCount += filteredItems.length;
+
+        const card = document.createElement('div');
+        card.className = 'glass-panel p-4 flex flex-col gap-2.5' +
+          (groupIdx === CHECKLIST_GROUPS.length - 1 ? ' md:col-span-2' : '');
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 border-b border-ink/15 pb-2';
+        header.innerHTML = `
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-ink">${group.title}</h3>
+          <span class="text-[11px] font-medium px-2 py-0.5 glass-inset ${doneInGroup === group.items.length ? 'text-accentSage' : 'text-inkSoft'}">${doneInGroup} / ${group.items.length}</span>
+        `;
+        card.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'space-y-1.5';
+
+        filteredItems.forEach((item) => {
+          const isDone = Boolean(checklistState[item.id]);
+          const row = document.createElement('label');
+          row.className = 'flex items-start gap-2.5 p-2 rounded-[3px] border transition-colors cursor-pointer ' + (
+            isDone
+              ? 'bg-stoneBg/35 border-ink/10 text-inkMuted'
+              : 'bg-ivory/50 border-ink/10 hover:bg-ivory/80 hover:border-ink/25 text-ink'
+          );
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isDone;
+          cb.className = 'tactile-checkbox mt-0.5';
+          cb.addEventListener('change', () => {
+            checklistState[item.id] = cb.checked;
+            saveChecklistState();
+            updateProgressDisplays();
+            renderChecklist();
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'text-xs leading-relaxed ' + (isDone ? 'line-through opacity-75' : '');
+          textSpan.textContent = item.text;
+
+          row.appendChild(cb);
+          row.appendChild(textSpan);
+          list.appendChild(row);
+        });
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      if (visibleItemCount === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'md:col-span-2 glass-panel p-5 text-center text-xs text-inkMuted';
+        empty.textContent = checklistFilter === 'completed'
+          ? 'No requirements have been marked completed yet.'
+          : 'All requirements are marked completed.';
+        container.appendChild(empty);
+      }
+    }
+
+    function toggleResetConfirm(show) {
+      document.getElementById('resetInitBtn').classList.toggle('hidden', show);
+      const wrap = document.getElementById('resetConfirmWrap');
+      wrap.classList.toggle('hidden', !show);
+      wrap.classList.toggle('flex', show);
+    }
+
+    function confirmResetChecklist() {
+      checklistState = {};
+      saveChecklistState();
+      updateProgressDisplays();
+      renderChecklist();
+      toggleResetConfirm(false);
+    }
+
+    /* ========================================================================
+       6. INITIALIZATION
+    ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadChecklistState();
+      updateProgressDisplays();
+      renderChecklist();
+      renderWallInspector();
+      setModeView('both');
+      navigateTo('overview');
+    });
+  </script>
+</body>
+</html>
