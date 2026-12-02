@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Maze-ing — Code Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stone: #DCD7C9;
+      --surface: rgba(244, 240, 230, 0.66);
+      --surface-strong: rgba(244, 240, 230, 0.80);
+      --surface-subtle: rgba(244, 240, 230, 0.46);
+      --ink-primary: #2B2924;
+      --ink-charcoal: #3A3730;
+      --ink-secondary: #635E53;
+      --ink-muted: #787266;
+      --inv-bg: #3A3730;
+      --inv-text: #F4F0E6;
+      --border: rgba(58, 55, 48, 0.22);
+      --border-strong: rgba(58, 55, 48, 0.36);
+      --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.58);
+      --bevel-rest: 0 1px 2px rgba(43, 41, 36, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      --bevel-active: inset 0 1px 2px rgba(43, 41, 36, 0.16);
+      --terracotta: #A84A3B;
+      --terracotta-tint: rgba(168, 74, 59, 0.13);
+      --sage: #4F6D52;
+      --sage-tint: rgba(79, 109, 82, 0.14);
+      --ochre: #9A7432;
+      --ochre-tint: rgba(154, 116, 50, 0.14);
+      --radius: 3px;
+      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-stone);
+      background-image:
+        radial-gradient(ellipse 72% 58% at 14% 12%, rgba(232, 224, 206, 0.72) 0%, rgba(220, 215, 201, 0) 68%),
+        radial-gradient(ellipse 64% 56% at 86% 84%, rgba(186, 177, 158, 0.58) 0%, rgba(220, 215, 201, 0) 70%),
+        radial-gradient(ellipse 50% 45% at 62% 24%, rgba(203, 194, 176, 0.42) 0%, rgba(220, 215, 201, 0) 66%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      font-size: 13.5px;
+      line-height: 1.48;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Frosted Translucent Panel */
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--highlight-top);
+      border-radius: var(--radius);
+    }
+
+    /* Tactile Controls */
+    button, .btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--bevel-rest);
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+      user-select: none;
+      line-height: 1.25;
+    }
+
+    button:hover:not(:disabled), .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: rgba(249, 246, 239, 0.88);
+    }
+
+    button:active:not(:disabled), .btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: var(--bevel-active);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.active, .btn.active {
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      border-color: var(--inv-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    button.active:hover:not(:disabled) {
+      background: #2F2D27;
+      border-color: #2F2D27;
+    }
+
+    button.btn-sage {
+      background: var(--sage-tint);
+      border-color: rgba(79, 109, 82, 0.42);
+      color: #2D4230;
+    }
+
+    button.btn-sage.checked {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #F4F0E6;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    button.btn-terracotta {
+      background: var(--terracotta-tint);
+      border-color: rgba(168, 74, 59, 0.38);
+      color: #7D3226;
+    }
+
+    button.btn-terracotta.checked {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #F4F0E6;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 10px 12px 14px;
+      gap: 10px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      background: rgba(58, 55, 48, 0.08);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .view-switcher button {
+      border: 1px solid transparent;
+      box-shadow: none;
+      background: transparent;
+      padding: 5px 11px;
+      color: var(--ink-secondary);
+    }
+
+    .view-switcher button:hover {
+      background: rgba(244, 240, 230, 0.55);
+      color: var(--ink-primary);
+      border-color: rgba(58, 55, 48, 0.14);
+    }
+
+    .view-switcher button.active {
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      border-color: var(--inv-bg);
+    }
+
+    .progress-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 162px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .progress-track {
+      height: 5px;
+      width: 100%;
+      background: rgba(58, 55, 48, 0.13);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--sage);
+      border-radius: var(--radius);
+      width: 0%;
+      transition: width 160ms ease;
+    }
+
+    /* Main Workspace Grid */
+    .view-section {
+      display: none;
+      flex: 1;
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .walkthrough-grid {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) 410px;
+      gap: 10px;
+      align-items: start;
+      flex: 1;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+      position: sticky;
+      top: 10px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .file-btn {
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      text-align: left;
+      background: rgba(244, 240, 230, 0.52);
+    }
+
+    .file-btn-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-role {
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+    }
+
+    .file-btn.active .file-role {
+      color: rgba(244, 240, 230, 0.75);
+    }
+
+    .file-count {
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: var(--radius);
+      background: rgba(58, 55, 48, 0.09);
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .file-btn.active .file-count {
+      background: rgba(244, 240, 230, 0.16);
+      color: var(--inv-text);
+    }
+
+    .file-count.done {
+      background: var(--sage-tint);
+      color: var(--sage);
+    }
+
+    .file-btn.active .file-count.done {
+      background: var(--sage);
+      color: #F4F0E6;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .filter-row button {
+      font-size: 11.5px;
+      padding: 4px 6px;
+    }
+
+    .kbd-hints {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 2px 2px 0;
+    }
+
+    .kbd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(244, 240, 230, 0.72);
+      color: var(--ink-primary);
+    }
+
+    /* Center Code Viewer */
+    .code-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: calc(100vh - 84px);
+      min-height: 520px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .code-path-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-path {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .meta-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(58, 55, 48, 0.06);
+      color: var(--ink-secondary);
+    }
+
+    .code-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 6px 0;
+      background: rgba(248, 245, 238, 0.54);
+      border-bottom-left-radius: var(--radius);
+      border-bottom-right-radius: var(--radius);
+    }
+
+    .code-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.56;
+    }
+
+    .code-line {
+      cursor: pointer;
+      transition: background-color 100ms ease, opacity 120ms ease;
+    }
+
+    .code-line:hover {
+      background: rgba(58, 55, 48, 0.055);
+    }
+
+    .code-line.dimmed {
+      opacity: 0.56;
+    }
+
+    .code-line.dimmed:hover {
+      opacity: 0.88;
+    }
+
+    .code-line.highlighted {
+      background: var(--ochre-tint);
+      opacity: 1;
+    }
+
+    .code-line.highlighted .ln {
+      border-left: 2px solid var(--ochre);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .code-line.highlighted-bug {
+      background: var(--terracotta-tint);
+      opacity: 1;
+    }
+
+    .code-line.highlighted-bug .ln {
+      border-left: 2px solid var(--terracotta);
+      color: var(--terracotta);
+      font-weight: 600;
+    }
+
+    .ln {
+      width: 44px;
+      min-width: 44px;
+      padding: 0 10px 0 8px;
+      text-align: right;
+      color: var(--ink-muted);
+      user-select: none;
+      vertical-align: top;
+      border-left: 2px solid transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lc {
+      padding: 0 12px 0 4px;
+      white-space: pre;
+      color: var(--ink-primary);
+    }
+
+    /* Muted Earthy Syntax Highlighting */
+    .tok-kw { color: #A84A3B; font-weight: 500; }
+    .tok-str { color: #4F6D52; }
+    .tok-num { color: #9A7432; }
+    .tok-com { color: #787266; font-style: italic; }
+    .tok-fn { color: #2B2924; font-weight: 600; }
+
+    .hex-char-btn {
+      display: inline-block;
+      padding: 0 1px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .hex-char-btn:hover {
+      background: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .hex-char-f {
+      color: var(--terracotta);
+      font-weight: 600;
+    }
+
+    /* Right Concept Inspector */
+    .inspector-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 10px;
+      max-height: calc(100vh - 84px);
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .step-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      position: relative;
+    }
+
+    .step-btn.reviewed::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: var(--sage);
+    }
+
+    .step-btn.active.reviewed::after {
+      background: #9CC29F;
+    }
+
+    .step-arrows {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-arrows button {
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+
+    .concept-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(58, 55, 48, 0.07);
+      color: var(--ink-charcoal);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cat-tag.bug {
+      background: var(--terracotta-tint);
+      border-color: rgba(168, 74, 59, 0.42);
+      color: var(--terracotta);
+    }
+
+    .cat-tag.algo {
+      background: var(--ochre-tint);
+      border-color: rgba(154, 116, 50, 0.38);
+      color: #775822;
+    }
+
+    .cat-tag.safe {
+      background: var(--sage-tint);
+      border-color: rgba(79, 109, 82, 0.38);
+      color: #344D36;
+    }
+
+    .concept-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 2px 0 0;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .plain-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+
+    .defense-box {
+      padding: 8px 10px;
+      background: rgba(236, 230, 216, 0.72);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink-charcoal);
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .defense-box.bug {
+      border-left-color: var(--terracotta);
+      background: rgba(168, 74, 59, 0.08);
+    }
+
+    .tokens-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .token-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: baseline;
+      padding: 5px 7px;
+      background: rgba(244, 240, 230, 0.56);
+      border: 1px solid rgba(58, 55, 48, 0.14);
+      border-radius: var(--radius);
+      font-size: 12px;
+    }
+
+    .token-key {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--terracotta);
+      white-space: nowrap;
+    }
+
+    .token-val {
+      color: var(--ink-secondary);
+    }
+
+    /* Contextual Micro-Tools */
+    .micro-tool {
+      border: 1px solid var(--border);
+      background: rgba(238, 232, 220, 0.68);
+      border-radius: var(--radius);
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .micro-tool-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-charcoal);
+    }
+
+    .decoder-top {
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cell-svg-wrap {
+      width: 86px;
+      height: 86px;
+      background: rgba(244, 240, 230, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wall-checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .wall-toggle {
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      justify-content: space-between;
+    }
+
+    .readout-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .readout-box {
+      background: rgba(244, 240, 230, 0.8);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .readout-k {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .readout-v {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .hex-pad {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+    }
+
+    .hex-pad button {
+      padding: 3px 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .bitwise-preview {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      background: rgba(244, 240, 230, 0.72);
+      border: 1px solid rgba(58, 55, 48, 0.14);
+      border-radius: var(--radius);
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* 3x3 Canvas Mapper Widget */
+    .mapper-grids {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .maze-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 30px);
+      gap: 3px;
+    }
+
+    .maze-3x3 button {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .canvas-7x7 {
+      display: grid;
+      grid-template-columns: repeat(7, 20px);
+      gap: 2px;
+      justify-content: center;
+    }
+
+    .c7-cell {
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      border: 1px solid rgba(58, 55, 48, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-secondary);
+      background: rgba(58, 55, 48, 0.12);
+    }
+
+    .c7-cell.room {
+      background: rgba(244, 240, 230, 0.85);
+    }
+
+    .c7-cell.sel-room {
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      border-color: var(--inv-bg);
+      font-weight: 600;
+    }
+
+    .c7-cell.sel-north {
+      background: var(--ochre);
+      color: #F4F0E6;
+      border-color: var(--ochre);
+      font-weight: 600;
+    }
+
+    .c7-cell.sel-west {
+      background: var(--sage);
+      color: #F4F0E6;
+      border-color: var(--sage);
+      font-weight: 600;
+    }
+
+    .inspector-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+    }
+
+    /* Pipeline Map View */
+    .pipeline-wrap {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pipeline-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pipeline-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .pipe-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .pipe-card {
+      padding: 10px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--bevel-rest);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease;
+    }
+
+    .pipe-card:hover {
+      border-color: var(--ink-charcoal);
+      background: rgba(249, 246, 239, 0.92);
+    }
+
+    .pipe-card:active {
+      transform: translateY(1px);
+      box-shadow: var(--bevel-active);
+    }
+
+    .pipe-step {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pipe-name {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .pipe-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .pipe-arrow-label {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      text-align: center;
+      padding: 4px 8px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(244, 240, 230, 0.42);
+    }
+
+    /* Self-Check & Study Plan View */
+    .study-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .study-panel {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-card {
+      padding: 9px 10px;
+      background: rgba(244, 240, 230, 0.62);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quiz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quiz-q {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .quiz-ans {
+      display: none;
+      padding: 7px 9px;
+      background: rgba(235, 229, 215, 0.72);
+      border-left: 2px solid var(--sage);
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .quiz-ans.open {
+      display: block;
+    }
+
+    .quiz-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .plan-table th, .plan-table td {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .plan-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      background: rgba(58, 55, 48, 0.05);
+    }
+
+    .drill-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+
+    .drill-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+
+    .drill-item.done span {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .walkthrough-grid {
+        grid-template-columns: 190px minmax(0, 1fr) 360px;
+      }
+      .pipeline-flow {
+        grid-template-columns: 1fr;
+      }
+      .study-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .walkthrough-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar, .inspector-pane {
+        position: static;
+        max-height: none;
+      }
+      .file-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+      .code-pane {
+        height: 440px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Top Bar -->
+    <header class="topbar panel">
+      <div class="brand">
+        <h1 class="brand-title">A-Maze-ing — Code Walkthrough</h1>
+        <span class="brand-sub mono">7 files · pipeline order · 24 bite-sized concepts</span>
+      </div>
+
+      <nav class="view-switcher" aria-label="Workspace views">
+        <button id="tab-walkthrough" class="active" data-view="walkthrough">File Walkthrough</button>
+        <button id="tab-pipeline" data-view="pipeline">Pipeline Map</button>
+        <button id="tab-study" data-view="study">Self-Check &amp; Plan</button>
+      </nav>
+
+      <div class="progress-cluster">
+        <div class="progress-info">
+          <div class="progress-label">
+            <span id="progress-text" class="mono">0 / 24 concepts reviewed</span>
+            <span id="progress-pct" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <button id="btn-reset" title="Clear saved review progress">Reset Progress</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: FILE WALKTHROUGH -->
+    <main id="view-walkthrough" class="view-section active">
+      <div class="walkthrough-grid">
+        <!-- Left Sidebar -->
+        <aside class="sidebar panel">
+          <div class="sidebar-header">
+            <span>Project Files</span>
+            <span class="mono">1–7</span>
+          </div>
+          <div id="file-list" class="file-list"></div>
+
+          <div class="sidebar-footer">
+            <div class="filter-row">
+              <button id="filter-all" class="active">All</button>
+              <button id="filter-unreviewed">Unreviewed</button>
+            </div>
+            <div class="kbd-hints">
+              <div class="kbd-row"><span>Switch file</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
+              <div class="kbd-row"><span>Prev / Next step</span><span><kbd>&larr;</kbd> <kbd>&rarr;</kbd></span></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Code Viewer -->
+        <section class="code-pane panel">
+          <div class="code-header">
+            <div class="code-path-group">
+              <span id="code-filepath" class="code-path mono">config.txt</span>
+              <span id="code-linecount" class="meta-badge mono">7 lines</span>
+            </div>
+            <div class="code-actions">
+              <button id="btn-toggle-dim" title="Toggle dimming of lines outside the active concept">Dim Unfocused: On</button>
+              <button id="btn-scroll-active" title="Scroll to active concept lines">Focus Lines</button>
+            </div>
+          </div>
+          <div id="code-scroll" class="code-scroll">
+            <table class="code-table" aria-label="Source code">
+              <tbody id="code-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Right Concept Inspector -->
+        <aside class="inspector-pane panel">
+          <div class="step-nav-row">
+            <div id="step-strip" class="step-strip"></div>
+            <div class="step-arrows">
+              <button id="btn-prev-step">&larr; Prev</button>
+              <button id="btn-next-step">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div class="concept-meta">
+            <span id="concept-cat" class="cat-tag">Category</span>
+            <span id="concept-lines" class="meta-badge mono">L1–L6</span>
+          </div>
+
+          <h2 id="concept-title" class="concept-title">Concept Title</h2>
+
+          <div class="section-block">
+            <div class="section-label">In Plain English</div>
+            <p id="concept-plain" class="plain-text"></p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">How to Explain It (Defense Script)</div>
+            <div id="concept-defense" class="defense-box"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">Line-by-Line Tokens</div>
+            <div id="concept-tokens" class="tokens-list"></div>
+          </div>
+
+          <!-- Contextual Micro-Tool Slot -->
+          <div id="micro-tool-slot"></div>
+
+          <div class="inspector-footer">
+            <button id="btn-mark-understood" class="btn-sage">Mark Concept Understood</button>
+            <button id="btn-next-concept" class="active">Next Concept &rarr;</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 2: PIPELINE MAP -->
+    <section id="view-pipeline" class="view-section">
+      <div class="pipeline-wrap panel">
+        <div class="pipeline-intro">
+          <div>
+            <h2 style="margin:0; font-size:15px;">Execution &amp; Data Pipeline</h2>
+            <span style="font-size:12px; color:var(--ink-secondary);">Click any file card to inspect its verbatim source code and concept steps.</span>
+          </div>
+          <span class="meta-badge mono">config.txt &rarr; parser &rarr; a_maze_ing &rarr; mazegen &rarr; output &amp; UI</span>
+        </div>
+
+        <div class="pipeline-flow" id="pipeline-flow">
+          <!-- Column 1 -->
+          <div class="pipe-col">
+            <div class="pipe-card" data-jump="config.txt">
+              <div class="pipe-step"><span>Stage 1 · Input</span><span class="mono" data-pipe-count="config.txt">0/2</span></div>
+              <div class="pipe-name">config.txt</div>
+              <div class="pipe-desc">Plain-text <span class="mono">KEY = VALUE</span> settings for dimensions, entry/exit, mode, and optional seed.</div>
+            </div>
+          </div>
+
+          <!-- Column 2 -->
+          <div class="pipe-col">
+            <div class="pipe-card" data-jump="config_parser.py">
+              <div class="pipe-step"><span>Stage 2 · Validation</span><span class="mono" data-pipe-count="config_parser.py">0/4</span></div>
+              <div class="pipe-name">config_parser.py</div>
+              <div class="pipe-desc">Reads file safely, checks schema via sets, casts types, and enforces bounds before generation.</div>
+            </div>
+          </div>
+
+          <!-- Column 3 -->
+          <div class="pipe-col">
+            <div class="pipe-card" data-jump="a_maze_ing.py" style="border-left: 3px solid var(--terracotta);">
+              <div class="pipe-step"><span>Stage 3 · Orchestrator</span><span class="mono" data-pipe-count="a_maze_ing.py">0/4</span></div>
+              <div class="pipe-name">a_maze_ing.py</div>
+              <div class="pipe-desc">CLI entrypoint. Wires parser &rarr; engine &rarr; file writer &amp; UI. <strong>Contains active cfg overwrite bug.</strong></div>
+            </div>
+            <div class="pipe-arrow-label mono">&uarr; on_regenerate lambda callback</div>
+          </div>
+
+          <!-- Column 4 -->
+          <div class="pipe-col">
+            <div class="pipe-card" data-jump="mazegen/__init__.py">
+              <div class="pipe-step"><span>Stage 4a · Public API</span><span class="mono" data-pipe-count="mazegen/__init__.py">0/2</span></div>
+              <div class="pipe-name">mazegen/__init__.py</div>
+              <div class="pipe-desc">Re-exports <span class="mono">MazeGenerator</span> and <span class="mono">Wall</span> via <span class="mono">__all__</span> for clean package imports.</div>
+            </div>
+            <div class="pipe-card" data-jump="mazegen/generator.py">
+              <div class="pipe-step"><span>Stage 4b · Core Engine</span><span class="mono" data-pipe-count="mazegen/generator.py">0/6</span></div>
+              <div class="pipe-name">mazegen/generator.py</div>
+              <div class="pipe-desc">4-bit wall bitmask, "42" stamp, iterative DFS carving, 3&times;3-safe braiding, BFS solver, hex export.</div>
+            </div>
+          </div>
+
+          <!-- Column 5 -->
+          <div class="pipe-col">
+            <div class="pipe-card" data-jump="maze.txt">
+              <div class="pipe-step"><span>Stage 5a · File Output</span><span class="mono" data-pipe-count="maze.txt">0/2</span></div>
+              <div class="pipe-name">maze.txt</div>
+              <div class="pipe-desc">Serialized uppercase hex grid (with visible <span class="mono">F</span> "42" cells), entry/exit coords, and N/E/S/W path.</div>
+            </div>
+            <div class="pipe-card" data-jump="display.py">
+              <div class="pipe-step"><span>Stage 5b · Terminal UI</span><span class="mono" data-pipe-count="display.py">0/4</span></div>
+              <div class="pipe-name">display.py</div>
+              <div class="pipe-desc">2&times; ASCII canvas renderer with ANSI colors and 1–4 interactive loop (triggers regenerate callback).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SELF-CHECK & STUDY PLAN -->
+    <section id="view-study" class="view-section">
+      <div class="study-layout">
+        <!-- 8 Diagnostic Questions -->
+        <div class="study-panel panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h2 style="margin:0; font-size:15px;">Self-Check Questions (8)</h2>
+              <span style="font-size:12px; color:var(--ink-secondary);">Test your defense readiness. Reveal the answer, then mark your confidence.</span>
+            </div>
+            <span id="quiz-summary" class="meta-badge mono">0 / 8 confident</span>
+          </div>
+          <div id="quiz-grid" class="quiz-grid"></div>
+        </div>
+
+        <!-- 4-Session Study Plan -->
+        <div class="study-panel panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h2 style="margin:0; font-size:15px;">4-Session Study Plan (~12 Hours)</h2>
+              <span style="font-size:12px; color:var(--ink-secondary);">Check off each hands-on drill as you complete it on your repo.</span>
+            </div>
+            <span id="drill-summary" class="meta-badge mono">0 / 10 drills</span>
+          </div>
+
+          <table class="plan-table">
+            <thead>
+              <tr>
+                <th style="width:26%;">Session</th>
+                <th style="width:28%;">Core Focus</th>
+                <th>Hands-On Drills</th>
+              </tr>
+            </thead>
+            <tbody id="plan-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE VERBATIM PROJECT FILES & BITE-SIZED CONCEPTS
+    // =========================================================================
+    const FILES = [
+      {
+        id: "config.txt",
+        role: "Input",
+        lang: "config",
+        code: `WIDTH       = 10
+HEIGHT      = 10
+ENTRY       = 9,9
+EXIT        = 1,4
+OUTPUT_FILE = maze.txt
+PERFECT     = True
+# SEED        = 42`,
+        concepts: [
+          {
+            id: "cfg-1",
+            title: "Key-Value Settings & Implicit Types",
+            category: "Configuration",
+            catClass: "",
+            lines: [1, 6],
+            plain: "Plain-text settings loaded at runtime so dimensions, start/end coordinates, output path, and mode (PERFECT) can change without editing Python code. Every value starts as raw text and is later cast by config_parser.py.",
+            defense: "We keep all maze parameters in a plain KEY=VALUE file so anyone can test different sizes, coordinates, or perfect/braided modes without touching the source code.",
+            tokens: [
+              ["WIDTH / HEIGHT", "Parsed into positive integers for grid columns and rows."],
+              ["ENTRY / EXIT", "Comma-separated (x, y) coordinate pairs."],
+              ["OUTPUT_FILE", "Destination filename for the serialized hex maze."],
+              ["PERFECT", "Boolean string ('True' or 'False') controlling loops."]
+            ]
+          },
+          {
+            id: "cfg-2",
+            title: "Commented Optional Parameter (SEED)",
+            category: "Reproducibility",
+            catClass: "safe",
+            lines: [7, 7],
+            plain: "Lines starting with '#' are ignored by the parser. Uncommenting SEED = 42 fixes the random number generator so the exact same maze is produced every time you run the program.",
+            defense: "SEED is optional; commenting it out with '#' lets the maze randomize each run, while uncommenting it makes generation 100% deterministic for debugging and evaluation.",
+            tokens: [
+              ["#", "Comment prefix skipped during line parsing."],
+              ["SEED = 42", "Optional non-negative integer seed for random.Random(seed)."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "config_parser.py",
+        role: "Parser",
+        lang: "python",
+        code: `from typing import Any
+
+
+def convert_values(defines: dict[str, str]) -> dict[str, Any]:
+    converted: dict[str, Any] = {}
+
+    required = {"WIDTH", "HEIGHT", "ENTRY", "EXIT",
+                "OUTPUT_FILE", "PERFECT"}
+    optional = {"SEED"}
+    allowed = required | optional
+
+    # Check for missing and unknown parameters
+    missing = required - defines.keys()
+    unknown = defines.keys() - allowed
+
+    if missing:
+        raise ValueError("Missing parameters: "
+                         f"{', '.join(sorted(missing))}")
+
+    if unknown:
+        raise ValueError("Unknown parameters: "
+                         f"{', '.join(sorted(unknown))}")
+
+    for key, value in defines.items():
+        try:
+            if key in ("WIDTH", "HEIGHT", "SEED"):
+                converted[key] = int(value)
+
+            elif key in ("ENTRY", "EXIT"):
+                coordinates = value.split(",")
+
+                if len(coordinates) != 2:
+                    raise ValueError("Expected exactly two coordinates")
+
+                converted[key] = (int(coordinates[0].strip()),
+                                  int(coordinates[1].strip()))
+
+            elif key == "OUTPUT_FILE":
+                if not value:
+                    raise ValueError("Filename cannot be empty")
+
+                converted[key] = value
+
+            elif key == "PERFECT":
+                if value.lower() == "true":
+                    converted[key] = True
+                elif value.lower() == "false":
+                    converted[key] = False
+                else:
+                    raise ValueError("Expected True or False")
+
+        except ValueError as error:
+            raise ValueError(f"Invalid value for {key}: {error}") from error
+
+    return converted
+
+
+def validate_config(config: dict[str, Any]) -> None:
+    width = config["WIDTH"]
+    height = config["HEIGHT"]
+    entry = config["ENTRY"]
+    exit = config["EXIT"]
+
+    if width <= 0:
+        raise ValueError("WIDTH must be greater than 0")
+
+    if height <= 0:
+        raise ValueError("HEIGHT must be greater than 0")
+
+    if "SEED" in config:
+        if config["SEED"] < 0:
+            raise ValueError("SEED must be non-negative")
+
+    if not (0 <= entry[0] < width and 0 <= entry[1] < height):
+        raise ValueError("ENTRY is outside the maze boundaries")
+
+    if not (0 <= exit[0] < width and 0 <= exit[1] < height):
+        raise ValueError("EXIT is outside the maze boundaries")
+
+    if entry == exit:
+        raise ValueError("ENTRY and EXIT must be different")
+
+
+def parser(filename: str) -> dict[str, Any]:
+    defines: dict[str, str] = {}
+    try:
+        with open(filename, "r") as file:
+            lines = file.readlines()
+
+            for line_number, line in enumerate(lines, start=1):
+                line = line.strip()
+
+                if not line or line.startswith("#"):
+                    continue
+
+                if "=" not in line:
+                    raise ValueError(
+                        f"Invalid line {line_number}: missing '='")
+
+                key, value = line.split("=", 1)
+                key = key.strip().upper()
+                value = value.strip()
+
+                if not key:
+                    raise ValueError(
+                        f"Invalid line {line_number}: empty parameter name")
+
+                if key in defines:
+                    raise ValueError(f"Duplicate parameter '{key}' "
+                                     f"at line {line_number}")
+
+                defines[key] = value
+
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Error opening file '{filename}'") from None
+
+    except PermissionError:
+        raise PermissionError("Permission denied when opening "
+                              f"'{filename}'") from None
+
+    converted = convert_values(defines)
+    validate_config(converted)
+
+    return converted
+
+
+# if __name__ == "__main__":
+#     import sys
+#     # ❗️ Must be in a_maze_ing.py
+#     if len(sys.argv) != 2:
+#         print("Usage: python config_parser.py <config_file>")
+#         sys.exit(1)
+
+#     try:
+#         defines = main(sys.argv[1])
+#         for key, value in defines.items():
+#             print(f"{key}: {value}")
+
+#     except (ValueError, FileNotFoundError, PermissionError) as error:
+#         print(f"Error: {error}")
+#         sys.exit(1)`,
+        concepts: [
+          {
+            id: "cp-1",
+            title: "File Reading, Context Manager & Line Parsing",
+            category: "File I/O",
+            catClass: "safe",
+            lines: [83, 122],
+            plain: "Uses 'with open(...)' so the file handle is guaranteed to close even if an error happens. Iterates with enumerate(..., start=1) to report exact line numbers, skips blank/'#' lines, splits once via split('=', 1), rejects duplicate keys, and re-raises clean OS errors with 'from None'.",
+            defense: "parser() handles raw file syntax in a context manager, tracks line numbers for clear error messages, and suppresses noisy OS tracebacks using 'from None' before passing the raw dict to type conversion.",
+            tokens: [
+              ["with open(...)", "Context manager guaranteeing automatic file handle cleanup."],
+              ["enumerate(lines, start=1)", "Tracks 1-based line numbers for human-readable errors."],
+              ["line.split('=', 1)", "Splits only on the first '=' so values containing '=' stay intact."],
+              ["raise ... from None", "Hides the low-level exception chain behind a clean message."]
+            ]
+          },
+          {
+            id: "cp-2",
+            title: "Set Algebra for Schema Checking",
+            category: "Validation",
+            catClass: "",
+            lines: [4, 23],
+            plain: "Uses Python set operations to validate parameter names in two lines: 'required | optional' builds the union of allowed keys, 'required - defines.keys()' finds missing keys, and 'defines.keys() - allowed' flags typos or unknown keys.",
+            defense: "Instead of writing long loops to check key names, we use set union and set difference to detect both missing mandatory keys and unknown typos in O(n) time.",
+            tokens: [
+              ["required | optional", "Set union of all valid configuration keys."],
+              ["required - defines.keys()", "Set difference revealing any omitted mandatory keys."],
+              ["defines.keys() - allowed", "Set difference catching unrecognized or misspelled keys."]
+            ]
+          },
+          {
+            id: "cp-3",
+            title: "Type Casting & Exception Chaining",
+            category: "Type Safety",
+            catClass: "",
+            lines: [24, 55],
+            plain: "Converts raw strings into Python ints, (int, int) coordinate tuples, non-empty strings, and strict booleans ('true'/'false'). Uses 'raise ValueError(...) from error' to attach which key failed while preserving the original cause.",
+            defense: "Each key is strictly cast to its expected Python type, and any conversion failure is wrapped with 'from error' so the caller knows both which key failed and why.",
+            tokens: [
+              ["value.split(',')", "Splits coordinate strings and enforces exactly 2 elements."],
+              ["value.lower() == 'true'", "Case-insensitive strict boolean check (rejects 'yes'/'1')."],
+              ["raise ... from error", "Exception chaining that preserves the original traceback cause."]
+            ]
+          },
+          {
+            id: "cp-4",
+            title: "Semantic Boundary Validation",
+            category: "Validation",
+            catClass: "safe",
+            lines: [58, 80],
+            plain: "Separates syntax from domain rules. Verifies positive dimensions, non-negative SEED, that both ENTRY and EXIT lie within 0 <= x < width and 0 <= y < height, and that entry != exit.",
+            defense: "After types are converted, validate_config() checks logical constraints—positive size, in-bounds coordinates, and distinct entry/exit—so invalid configs fail fast before maze generation.",
+            tokens: [
+              ["0 <= entry[0] < width", "Chained comparison checking x is inside [0, width - 1]."],
+              ["entry == exit", "Prevents degenerate mazes where start and finish overlap."],
+              ["'SEED' in config", "Only validates SEED when the optional key was provided."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "mazegen/__init__.py",
+        role: "Package",
+        lang: "python",
+        code: `"""Reusable maze generation package."""
+
+from mazegen.generator import MazeGenerator, Wall
+
+__all__ = ["MazeGenerator", "Wall"]`,
+        concepts: [
+          {
+            id: "init-1",
+            title: "Package Initialization & Re-Exporting",
+            category: "Packaging",
+            catClass: "",
+            lines: [1, 3],
+            plain: "Having __init__.py inside mazegen/ turns the folder into an importable Python package. Re-exporting MazeGenerator and Wall lets external callers write 'from mazegen import MazeGenerator' instead of exposing internal filenames like mazegen.generator.",
+            defense: "__init__.py defines the clean entry boundary for our pip-installable mazegen package so users can import MazeGenerator directly from mazegen without knowing its internal module layout.",
+            tokens: [
+              ["__init__.py", "Marks mazegen/ as a Python package and runs on import."],
+              ["from mazegen.generator import ...", "Re-exports core symbols at the package top level."]
+            ]
+          },
+          {
+            id: "init-2",
+            title: "Explicit Public API (__all__)",
+            category: "Packaging",
+            catClass: "safe",
+            lines: [5, 5],
+            plain: "Declares the exact public symbols exported by the package, controlling wildcard imports ('from mazegen import *') and signaling to humans, IDEs, and linters which objects are part of the public API.",
+            defense: "__all__ explicitly whitelists MazeGenerator and Wall as our public interface, keeping internal constants like _DIRS and _PATTERN_42 private.",
+            tokens: [
+              ["__all__", "List of symbol names exposed as the package's public API."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "mazegen/generator.py",
+        role: "Engine",
+        lang: "python",
+        code: `"""Core maze generation and shortest-path solver."""
+
+from collections import deque
+from enum import IntFlag
+import random
+
+
+class Wall(IntFlag):
+    """Bitmask flags for cell walls (1 = closed, 0 = open)."""
+
+    NORTH = 1
+    EAST = 2
+    SOUTH = 4
+    WEST = 8
+    ALL = NORTH | EAST | SOUTH | WEST
+
+
+# (dx, dy, current_cell_wall, neighbor_cell_wall, direction_char)
+_DIRS: list[tuple[int, int, Wall, Wall, str]] = [
+    (0, -1, Wall.NORTH, Wall.SOUTH, "N"),
+    (1, 0, Wall.EAST, Wall.WEST, "E"),
+    (0, 1, Wall.SOUTH, Wall.NORTH, "S"),
+    (-1, 0, Wall.WEST, Wall.EAST, "W"),
+]
+
+# 7x5 "42" bitmap; column dx=3 stays open so the center cell stays open.
+_PATTERN_42: list[tuple[int, int]] = [
+    (0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 3), (2, 4),
+    (4, 0), (5, 0), (6, 0), (6, 1),
+    (4, 2), (5, 2), (6, 2), (4, 3),
+    (4, 4), (5, 4), (6, 4),
+]
+
+
+class MazeGenerator:
+    """Generates perfect or playable mazes with a 4-bit wall grid.
+
+    Attributes:
+        width (int): Maze width in cells.
+        height (int): Maze height in cells.
+        entry (tuple[int, int]): Entry (x, y) coordinates.
+        exit (tuple[int, int]): Exit (x, y) coordinates.
+        perfect (bool): True for a single path; False for braided loops.
+        seed (int | None): Random seed used for generation.
+        grid (list[list[int]]): 2D wall bitmask grid indexed as [y][x].
+        pattern_cells (set[tuple[int, int]]): Closed cells forming "42".
+        pattern_omitted (bool): True if the grid was too small for "42".
+    """
+
+    def __init__(
+        self,
+        width: int,
+        height: int,
+        entry: tuple[int, int],
+        exit_pos: tuple[int, int],
+        perfect: bool = False,
+        seed: int | None = None,
+    ) -> None:
+        """Initialize parameters and generate the maze immediately.
+
+        Args:
+            width: Number of columns (must be >= 2).
+            height: Number of rows (must be >= 2).
+            entry: Entry coordinates (x, y).
+            exit_pos: Exit coordinates (x, y).
+            perfect: Whether to generate a perfect maze without loops.
+            seed: Optional integer seed for reproducibility.
+
+        Raises:
+            ValueError: If dimensions or coordinates are invalid.
+        """
+        if width < 2 or height < 2:
+            raise ValueError("Maze dimensions must be at least 2x2.")
+        if not (0 <= entry[0] < width and 0 <= entry[1] < height):
+            raise ValueError("Entry coordinates are out of bounds.")
+        if not (0 <= exit_pos[0] < width and 0 <= exit_pos[1] < height):
+            raise ValueError("Exit coordinates are out of bounds.")
+        if entry == exit_pos:
+            raise ValueError("Entry and exit coordinates must differ.")
+
+        self.width = width
+        self.height = height
+        self.entry = entry
+        self.exit = exit_pos
+        self.perfect = perfect
+        self.seed = seed
+        self.grid: list[list[int]] = []
+        self.pattern_cells: set[tuple[int, int]] = set()
+        self.pattern_omitted = False
+        self._rng = random.Random(seed)
+        self.generate(seed)
+
+    def generate(self, seed: int | None = None) -> None:
+        """Build a new maze grid using iterative DFS and optional braiding.
+
+        Args:
+            seed: Optional seed to make this generation reproducible.
+        """
+        self.seed = seed
+        self._rng = random.Random(seed)
+        self.grid = [
+            [int(Wall.ALL) for _ in range(self.width)]
+            for _ in range(self.height)
+        ]
+        self._place_42_pattern()
+        self._carve_dfs()
+        if not self.perfect:
+            self._braid_dead_ends()
+
+    def _place_42_pattern(self) -> None:
+        """Reserve centered closed cells for the '42' pattern if it fits."""
+        self.pattern_cells.clear()
+        self.pattern_omitted = False
+
+        if self.width < 9 or self.height < 7:
+            self.pattern_omitted = True
+            return
+
+        ox = self.width // 2 - 3
+        oy = self.height // 2 - 2
+        cells = {(ox + dx, oy + dy) for dx, dy in _PATTERN_42}
+
+        if self.entry in cells or self.exit in cells:
+            raise ValueError(
+                "Entry or exit overlaps the centered '42' pattern."
+            )
+        self.pattern_cells = cells
+
+    def _open_wall(
+        self, x: int, y: int, nx: int, ny: int, wall: Wall, opp: Wall
+    ) -> None:
+        """Open a shared wall coherently in both neighboring cells."""
+        self.grid[y][x] &= ~int(wall)
+        self.grid[ny][nx] &= ~int(opp)
+
+    def _close_wall(
+        self, x: int, y: int, nx: int, ny: int, wall: Wall, opp: Wall
+    ) -> None:
+        """Close a shared wall coherently in both neighboring cells."""
+        self.grid[y][x] |= int(wall)
+        self.grid[ny][nx] |= int(opp)
+
+    def _in_bounds(self, x: int, y: int) -> bool:
+        """Return True if (x, y) is inside the maze."""
+        return 0 <= x < self.width and 0 <= y < self.height
+
+    def _carve_dfs(self) -> None:
+        """Carve a spanning tree over all non-'42' cells using a stack."""
+        visited: set[tuple[int, int]] = set(self.pattern_cells)
+        stack: list[tuple[int, int]] = [self.entry]
+        visited.add(self.entry)
+
+        while stack:
+            x, y = stack[-1]
+            neighbors: list[tuple[int, int, Wall, Wall]] = []
+            for dx, dy, wall, opp, _ in _DIRS:
+                nx, ny = x + dx, y + dy
+                if self._in_bounds(nx, ny) and (nx, ny) not in visited:
+                    neighbors.append((nx, ny, wall, opp))
+
+            if neighbors:
+                nx, ny, wall, opp = self._rng.choice(neighbors)
+                self._open_wall(x, y, nx, ny, wall, opp)
+                visited.add((nx, ny))
+                stack.append((nx, ny))
+            else:
+                stack.pop()
+
+    def _has_open_3x3(self, bx: int, by: int) -> bool:
+        """Return True if the 3x3 block at (bx, by) has zero internal walls."""
+        for r in range(3):
+            for c in range(2):
+                if self.grid[by + r][bx + c] & int(Wall.EAST):
+                    return False
+        for r in range(2):
+            for c in range(3):
+                if self.grid[by + r][bx + c] & int(Wall.SOUTH):
+                    return False
+        return True
+
+    def _creates_open_3x3(self, x: int, y: int, nx: int, ny: int) -> bool:
+        """Check whether opening (x, y)-(nx, ny) creates a 3x3 open area."""
+        min_x = max(0, min(x, nx) - 2)
+        max_x = min(self.width - 3, max(x, nx))
+        min_y = max(0, min(y, ny) - 2)
+        max_y = min(self.height - 3, max(y, ny))
+
+        for by in range(min_y, max_y + 1):
+            for bx in range(min_x, max_x + 1):
+                if self._has_open_3x3(bx, by):
+                    return True
+        return False
+
+    def _wall_count(self, x: int, y: int) -> int:
+        """Return how many walls are closed on cell (x, y)."""
+        return bin(self.grid[y][x]).count("1")
+
+    def _braid_dead_ends(self) -> None:
+        """Open dead-end walls to create loops without 3x3 open areas."""
+        cells = [
+            (x, y)
+            for y in range(self.height)
+            for x in range(self.width)
+            if (x, y) not in self.pattern_cells
+        ]
+        self._rng.shuffle(cells)
+
+        for x, y in cells:
+            if self._wall_count(x, y) != 3:
+                continue
+
+            candidates: list[tuple[int, int, Wall, Wall]] = []
+            for dx, dy, wall, opp, _ in _DIRS:
+                nx, ny = x + dx, y + dy
+                if (
+                    self._in_bounds(nx, ny)
+                    and (nx, ny) not in self.pattern_cells
+                    and (self.grid[y][x] & int(wall))
+                ):
+                    candidates.append((nx, ny, wall, opp))
+
+            self._rng.shuffle(candidates)
+            # Prefer connecting two dead-ends together first.
+            candidates.sort(
+                key=lambda item: self._wall_count(item[0], item[1]) != 3
+            )
+
+            for nx, ny, wall, opp in candidates:
+                self._open_wall(x, y, nx, ny, wall, opp)
+                if not self._creates_open_3x3(x, y, nx, ny):
+                    break
+                self._close_wall(x, y, nx, ny, wall, opp)
+
+    def solve_coords(self) -> list[tuple[int, int]]:
+        """Find the shortest path from entry to exit as coordinates.
+
+        Returns:
+            Ordered list of (x, y) cells from entry to exit.
+        """
+        queue: deque[tuple[int, int]] = deque([self.entry])
+        parent: dict[tuple[int, int], tuple[int, int] | None] = {
+            self.entry: None
+        }
+
+        while queue:
+            x, y = queue.popleft()
+            if (x, y) == self.exit:
+                break
+            for dx, dy, wall, _, _ in _DIRS:
+                if not (self.grid[y][x] & int(wall)):
+                    nxt = (x + dx, y + dy)
+                    if self._in_bounds(nxt[0], nxt[1]) and nxt not in parent:
+                        parent[nxt] = (x, y)
+                        queue.append(nxt)
+
+        if self.exit not in parent:
+            return []
+
+        path: list[tuple[int, int]] = []
+        curr: tuple[int, int] | None = self.exit
+        while curr is not None:
+            path.append(curr)
+            curr = parent[curr]
+        path.reverse()
+        return path
+
+    def solve_directions(self) -> str:
+        """Find the shortest path from entry to exit as N/E/S/W letters.
+
+        Returns:
+            String of cardinal moves (e.g., 'EESSW').
+        """
+        coords = self.solve_coords()
+        moves: list[str] = []
+        for (x1, y1), (x2, y2) in zip(coords, coords[1:]):
+            if x2 == x1 + 1:
+                moves.append("E")
+            elif x2 == x1 - 1:
+                moves.append("W")
+            elif y2 == y1 + 1:
+                moves.append("S")
+            else:
+                moves.append("N")
+        return "".join(moves)
+
+    def to_hex_rows(self) -> list[str]:
+        """Serialize the maze grid to one uppercase hex string per row.
+
+        Returns:
+            List of hex strings representing the maze rows.
+        """
+        return [
+            "".join(f"{cell:X}" for cell in row)
+            for row in self.grid
+        ]`,
+        concepts: [
+          {
+            id: "gen-1",
+            title: "Bitmask Walls (Wall), Direction Table & '42' Bitmap",
+            category: "Bitmasks",
+            catClass: "algo",
+            lines: [8, 32],
+            plain: "Encodes all 4 walls of a cell in a single 4-bit integer (N=1, E=2, S=4, W=8, ALL=15) using IntFlag. _DIRS packs (dx, dy, wall, opp, char) into one lookup table to avoid repeated if/elif blocks. _PATTERN_42 leaves column dx=3 open so the maze center stays passable.",
+            defense: "Each cell is stored as a 4-bit IntFlag bitmask (0–15), which maps directly to one hex digit, while _DIRS lets our algorithms loop cleanly over all four cardinal neighbors.",
+            tokens: [
+              ["Wall(IntFlag)", "Integer bitmask enum supporting |, &, ~ directly."],
+              ["_DIRS", "Lookup table pairing coordinate deltas with opposite walls."],
+              ["_PATTERN_42", "Relative 7×5 coordinates; column dx=3 stays open for center."]
+            ],
+            widget: "bitmask"
+          },
+          {
+            id: "gen-2",
+            title: "Initialization, Seeded RNG & 2D Grid Setup",
+            category: "Architecture",
+            catClass: "",
+            lines: [35, 107],
+            plain: "Validates inputs independently of config_parser.py so MazeGenerator works standalone as a reusable package. Uses an isolated random.Random(seed) instance for reproducible runs. Initializes self.grid[y][x] (row-major: y first, x second) to 15 (Wall.ALL), then runs: stamp '42' -> carve DFS -> optional braiding.",
+            defense: "MazeGenerator validates its own arguments and owns an isolated random.Random(seed) instance so it is fully reusable and reproducible without touching global random state.",
+            tokens: [
+              ["random.Random(seed)", "Isolated PRNG instance for deterministic mazes."],
+              ["self.grid[y][x]", "Row-major 2D list initialized with Wall.ALL (15 / 0xF)."],
+              ["if not self.perfect", "Triggers post-processing dead-end braiding for loops."]
+            ]
+          },
+          {
+            id: "gen-3",
+            title: "Stamping '42' & Coherent Wall Operations",
+            category: "Grid Integrity",
+            catClass: "safe",
+            lines: [109, 144],
+            plain: "Centers the 7×5 '42' bitmap if the grid is at least 9×7 (otherwise sets pattern_omitted = True) and rejects entry/exit collisions. _open_wall clears bits with '&= ~' on BOTH neighboring cells; _close_wall sets bits with '|=' on BOTH cells so shared walls never go out of sync.",
+            defense: "Every wall modification goes through _open_wall or _close_wall, which always updates both sides of the shared boundary atomically using bitwise AND-NOT or OR.",
+            tokens: [
+              ["&= ~int(wall)", "Clears a single wall bit to 0 (open) without touching others."],
+              ["|= int(wall)", "Sets a single wall bit to 1 (closed) without touching others."],
+              ["pattern_omitted", "Flag read by display.py to print a small-maze warning."]
+            ]
+          },
+          {
+            id: "gen-4",
+            title: "Iterative DFS Maze Carving",
+            category: "Graph Search",
+            catClass: "algo",
+            lines: [146, 166],
+            plain: "Carves a perfect spanning tree (every cell reachable, zero loops) using an explicit Python list as a LIFO stack instead of recursion so large mazes never hit Python's recursion limit. Pre-seeding visited with self.pattern_cells makes the carver route naturally around '42'.",
+            defense: "We use iterative randomized DFS with an explicit stack to carve a spanning tree; pre-marking the '42' cells as visited guarantees they remain sealed 0xF blocks.",
+            tokens: [
+              ["set(self.pattern_cells)", "Pre-seeds visited so DFS never enters '42' cells."],
+              ["stack[-1]", "Peeks at the current cell without popping it yet."],
+              ["stack.pop()", "Backtracks when all neighbors of the current cell are visited."]
+            ]
+          },
+          {
+            id: "gen-5",
+            title: "Braiding Dead Ends & 3×3 Open-Area Guard",
+            category: "Constraints",
+            catClass: "algo",
+            lines: [168, 228],
+            plain: "For perfect=False, finds dead ends (_wall_count == 3), shuffles them, and sorts candidate walls with a lambda to prefer connecting two dead ends together. Temporarily opens a wall, checks only the overlapping 3×3 windows (_has_open_3x3), and rolls back with _close_wall if an open 3×3 room would form.",
+            defense: "To create loops without breaking the no-3×3-open-area rule, we speculatively open a dead-end wall, scan only the local 3×3 subgrids touching that wall, and roll it back if a 3×3 room appears.",
+            tokens: [
+              ["bin(val).count('1')", "Counts closed walls on a cell; 3 means a dead end."],
+              ["key=lambda item: ...", "Sorts False (is dead end) before True to pair dead ends."],
+              ["_creates_open_3x3()", "Sliding-window check limited to overlapping 3×3 blocks."]
+            ]
+          },
+          {
+            id: "gen-6",
+            title: "BFS Shortest Path & Hex Serialization",
+            category: "Graph Search",
+            catClass: "algo",
+            lines: [230, 281],
+            plain: "Uses collections.deque (FIFO queue with O(1) popleft) to explore layer-by-layer, guaranteeing the shortest path even when loops exist. Tracks parent[nxt] = (x, y) to backtrack from exit to entry, converts step pairs via zip(coords, coords[1:]) into N/E/S/W, and formats each 0–15 integer as one uppercase hex digit.",
+            defense: "Because edges are unweighted, BFS with a deque is guaranteed to find the shortest path first; a parent map reconstructs the coordinates in O(path length) without copying paths in the queue.",
+            tokens: [
+              ["deque.popleft()", "O(1) FIFO dequeue ensuring breadth-first layer exploration."],
+              ["parent[nxt] = (x, y)", "Records who discovered each cell for backward path recovery."],
+              ["zip(coords, coords[1:])", "Pairs consecutive (x, y) steps to emit E/W/S/N letters."],
+              ["f'{cell:X}'", "Formats a 4-bit integer (0–15) as one uppercase hex digit."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "display.py",
+        role: "Renderer",
+        lang: "python",
+        code: `"""Terminal ASCII maze renderer and interactive menu."""
+
+from collections.abc import Callable
+
+from mazegen import MazeGenerator, Wall
+
+RESET = "\\033[0m"
+WALL_COLORS: list[str] = [
+    "\\033[97m",  # White
+    "\\033[96m",  # Cyan
+    "\\033[93m",  # Yellow
+    "\\033[92m",  # Green
+    "\\033[95m",  # Magenta
+]
+ENTRY_COLOR = "\\033[95m"
+EXIT_COLOR = "\\033[91m"
+PATH_COLOR = "\\033[94m"
+PATTERN_COLOR = "\\033[90m"
+
+
+def render_ascii(
+    maze: MazeGenerator,
+    show_path: bool = False,
+    wall_color: str = WALL_COLORS[0],
+) -> str:
+    """Build an ANSI-colored ASCII representation of the maze.
+
+    Args:
+        maze: Generated MazeGenerator instance.
+        show_path: Whether to highlight the shortest path.
+        wall_color: ANSI escape sequence for wall color.
+
+    Returns:
+        Multi-line string ready to print to the terminal.
+    """
+    rows = 2 * maze.height + 1
+    cols = 2 * maze.width + 1
+    canvas = [["W" for _ in range(cols)] for _ in range(rows)]
+
+    path_coords = maze.solve_coords() if show_path else []
+    path_set = set(path_coords)
+    path_edges: set[tuple[tuple[int, int], tuple[int, int]]] = set()
+    for a, b in zip(path_coords, path_coords[1:]):
+        path_edges.add((a, b))
+        path_edges.add((b, a))
+
+    for y in range(maze.height):
+        for x in range(maze.width):
+            cy, cx = 2 * y + 1, 2 * x + 1
+            cell = maze.grid[y][x]
+
+            if (x, y) in maze.pattern_cells:
+                canvas[cy][cx] = "4"
+            elif (x, y) == maze.entry:
+                canvas[cy][cx] = "S"
+            elif (x, y) == maze.exit:
+                canvas[cy][cx] = "E"
+            elif (x, y) in path_set:
+                canvas[cy][cx] = "P"
+            else:
+                canvas[cy][cx] = " "
+
+            if not (cell & int(Wall.NORTH)) and y > 0:
+                is_path = ((x, y), (x, y - 1)) in path_edges
+                canvas[cy - 1][cx] = "P" if is_path else " "
+
+            if not (cell & int(Wall.WEST)) and x > 0:
+                is_path = ((x, y), (x - 1, y)) in path_edges
+                canvas[cy][cx - 1] = "P" if is_path else " "
+
+    # Clean up floating corner pillars inside 2x2 open spaces.
+    for y in range(2, rows - 1, 2):
+        for x in range(2, cols - 1, 2):
+            if (
+                canvas[y - 1][x] != "W"
+                and canvas[y + 1][x] != "W"
+                and canvas[y][x - 1] != "W"
+                and canvas[y][x + 1] != "W"
+            ):
+                canvas[y][x] = " "
+
+    tokens = {
+        "W": f"{wall_color}██{RESET}",
+        " ": "  ",
+        "4": f"{PATTERN_COLOR}██{RESET}",
+        "S": f"{ENTRY_COLOR}██{RESET}",
+        "E": f"{EXIT_COLOR}██{RESET}",
+        "P": f"{PATH_COLOR}··{RESET}",
+    }
+    return "\\n".join(
+        "".join(tokens[cell] for cell in row) for row in canvas
+    )
+
+
+def run_interactive_ui(
+    maze: MazeGenerator,
+    on_regenerate: Callable[[], None],
+) -> None:
+    """Display the maze and handle interactive terminal commands.
+
+    Args:
+        maze: Active MazeGenerator instance.
+        on_regenerate: Callback invoked after regenerating the maze.
+    """
+    show_path = False
+    color_idx = 0
+
+    while True:
+        print("\\033[2J\\033[H", end="")  # Clear screen
+        print(render_ascii(maze, show_path, WALL_COLORS[color_idx]))
+        if maze.pattern_omitted:
+            print("Warning: Maze is too small to display the '42' pattern.")
+        print("\\n=== A-Maze-ing ===")
+        print("1. Re-generate a new maze")
+        print("2. Show/Hide the shortest path")
+        print("3. Rotate the wall colours")
+        print("4. Quit")
+
+        try:
+            choice = input("Choice? (1-4): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\\nExiting.")
+            break
+
+        if choice == "1":
+            maze.generate(seed=None)
+            on_regenerate()
+        elif choice == "2":
+            show_path = not show_path
+        elif choice == "3":
+            color_idx = (color_idx + 1) % len(WALL_COLORS)
+        elif choice == "4":
+            break`,
+        concepts: [
+          {
+            id: "disp-1",
+            title: "ANSI Escape Color Constants",
+            category: "Terminal UI",
+            catClass: "",
+            lines: [7, 18],
+            plain: "Terminal control sequences starting with '\\033[' change text color without external graphics libraries. RESET ('\\033[0m') restores normal styling after every colored block so colors never bleed into the prompt.",
+            defense: "We use standard ANSI escape sequences for wall colors, entry/exit markers, and path dots, keeping the UI zero-dependency and portable across terminals.",
+            tokens: [
+              ["\\033[97m", "ANSI bright foreground color code."],
+              ["RESET = '\\033[0m'", "Resets terminal color immediately after each tile."],
+              ["WALL_COLORS", "List rotated by menu option 3 using modulo indexing."]
+            ]
+          },
+          {
+            id: "disp-2",
+            title: "2× Canvas Scaling & Undirected Path Edges",
+            category: "Coordinate Math",
+            catClass: "algo",
+            lines: [21, 67],
+            plain: "Expands the maze onto a (2*height + 1) × (2*width + 1) grid so rooms sit at odd positions (2y+1, 2x+1) and walls sit between them. Checking only NORTH and WEST is enough because every interior wall is shared with an adjacent cell. Storing both (a, b) and (b, a) in path_edges lets open wall slots show path dots.",
+            defense: "Each cell maps to odd canvas coordinates (2y+1, 2x+1), and because interior walls are shared, checking only North and West covers every passage without duplicate work.",
+            tokens: [
+              ["2 * y + 1, 2 * x + 1", "Maps logical maze cell (x, y) to its canvas room slot."],
+              ["path_edges", "Undirected edge set so passages between path cells draw '··'."],
+              ["Wall.NORTH / WEST", "Only two directions needed; South/East are checked by neighbors."]
+            ],
+            widget: "canvas"
+          },
+          {
+            id: "disp-3",
+            title: "Floating Pillar Cleanup & 2-Char Tokens",
+            category: "Rendering",
+            catClass: "",
+            lines: [69, 89],
+            plain: "Scans even-coordinate corners (range(2, rows - 1, 2)) and erases isolated pillars inside 2×2 open spaces. Each tile renders as two characters ('██', '  ', '··') so terminal cells look roughly square instead of tall rectangles.",
+            defense: "Terminal characters are roughly twice as tall as they are wide, so doubling each token to two characters makes the maze square, and the even-corner pass cleans up stray pillars in braided rooms.",
+            tokens: [
+              ["range(2, rows - 1, 2)", "Iterates strictly over interior corner intersections."],
+              ["██ / '  ' / ··", "2-character wide tiles preserving a 1:1 visual aspect ratio."]
+            ]
+          },
+          {
+            id: "disp-4",
+            title: "Interactive Menu Loop & Callback Decoupling",
+            category: "Architecture",
+            catClass: "safe",
+            lines: [92, 128],
+            plain: "Clears the screen ('\\033[2J\\033[H'), handles Ctrl+C/Ctrl+D cleanly, toggles show_path with 'not', cycles colors with modulo, and invokes the on_regenerate callback so display.py never needs to know anything about file saving.",
+            defense: "run_interactive_ui() stays decoupled from file I/O by accepting an on_regenerate callback, and wraps input() in try/except so Ctrl+C or Ctrl+D exits gracefully.",
+            tokens: [
+              ["Callable[[], None]", "Type hint for a zero-argument callback returning None."],
+              ["\\033[2J\\033[H", "ANSI clear-screen and move-cursor-to-top-left sequence."],
+              ["(color_idx + 1) % len(...)", "Wraps color index cleanly back to 0 at the end."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "a_maze_ing.py",
+        role: "Entrypoint",
+        lang: "python",
+        code: `"""Main CLI entrypoint for A-Maze-ing."""
+
+import sys
+
+from config_parser import parser
+from display import run_interactive_ui
+from mazegen import MazeGenerator
+
+
+def write_output_file(filepath: str, maze: MazeGenerator) -> None:
+    """Write the maze hex grid, coordinates, and shortest path to a file.
+
+    Args:
+        filepath: Destination output file path.
+        maze: Generated MazeGenerator instance.
+    """
+    lines = maze.to_hex_rows()
+    lines.append("")
+    lines.append(f"{maze.entry[0]},{maze.entry[1]}")
+    lines.append(f"{maze.exit[0]},{maze.exit[1]}")
+    lines.append(maze.solve_directions())
+
+    with open(filepath, "w", encoding="utf-8") as file_handle:
+        file_handle.write("\\n".join(lines) + "\\n")
+
+
+def main() -> None:
+    """Parse arguments, generate the maze, write output, and launch UI."""
+    if len(sys.argv) != 2:
+        print("Usage: python3 a_maze_ing.py config.txt", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        cfg = parser(sys.argv[1])
+        cfg = {
+            "WIDTH": 20,
+            "HEIGHT": 15,
+            "ENTRY": (0, 0),
+            "EXIT": (19, 14),
+            "OUTPUT_FILE": "maze.txt",
+            "PERFECT": False,
+            "SEED": None,
+        }
+
+        maze = MazeGenerator(
+            width=cfg["WIDTH"],
+            height=cfg["HEIGHT"],
+            entry=cfg["ENTRY"],
+            exit_pos=cfg["EXIT"],
+            perfect=cfg["PERFECT"],
+            seed=cfg.get("SEED"),
+        )
+        write_output_file(cfg["OUTPUT_FILE"], maze)
+        run_interactive_ui(
+            maze,
+            on_regenerate=lambda: write_output_file(cfg["OUTPUT_FILE"], maze),
+        )
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()`,
+        concepts: [
+          {
+            id: "main-1",
+            title: "Serialized File Output (write_output_file)",
+            category: "File I/O",
+            catClass: "safe",
+            lines: [10, 23],
+            plain: "Collects hex rows, a blank separator line, entry, exit, and solve_directions(), then writes them via a UTF-8 'with open(...)' context manager with a trailing newline.",
+            defense: "write_output_file() formats the exact specification layout—hex grid, blank line, entry, exit, and N/E/S/W path—inside a UTF-8 context manager.",
+            tokens: [
+              ["maze.to_hex_rows()", "Returns one uppercase hex string per maze row."],
+              ["lines.append('')", "Inserts the mandatory blank separator line."],
+              ["encoding='utf-8'", "Ensures consistent text encoding across platforms."]
+            ]
+          },
+          {
+            id: "main-2",
+            title: "CLI Argument Guard (sys.argv & stderr)",
+            category: "CLI",
+            catClass: "",
+            lines: [26, 33],
+            plain: "Ensures exactly one config file path is supplied (sys.argv[0] is the script name, sys.argv[1] is the config file). Prints usage errors to sys.stderr and exits with non-zero status 1.",
+            defense: "We validate len(sys.argv) == 2 up front, writing usage errors to stderr and exiting with status code 1 on bad CLI invocation.",
+            tokens: [
+              ["sys.argv[1]", "First command-line argument (path to config.txt)."],
+              ["file=sys.stderr", "Directs error text to standard error rather than stdout."],
+              ["sys.exit(1)", "Signals failure to the shell or calling script."]
+            ]
+          },
+          {
+            id: "main-3",
+            title: "ACTIVE BUG: Hardcoded cfg Overwrite",
+            category: "Active Bug",
+            catClass: "bug",
+            isBug: true,
+            lines: [34, 43],
+            plain: "Immediately after calling cfg = parser(sys.argv[1]) on line 34, lines 35–43 overwrite cfg with a hardcoded 20×15 dictionary. That is why maze.txt is 20×15 instead of matching config.txt (10×10, PERFECT = True). Fix: delete lines 35–43!",
+            defense: "Line 34 parses config.txt, but lines 35–43 currently overwrite cfg with a test dictionary—removing that hardcoded block connects the real parser.",
+            tokens: [
+              ["cfg = parser(sys.argv[1])", "Correctly parses and validates config.txt."],
+              ["cfg = { 'WIDTH': 20, ... }", "Bug: immediately discards the parsed config!"]
+            ]
+          },
+          {
+            id: "main-4",
+            title: "Orchestration, lambda Callback & Error Boundary",
+            category: "Architecture",
+            catClass: "safe",
+            lines: [45, 62],
+            plain: "Passes parsed settings into MazeGenerator, saves the initial file, and hands on_regenerate=lambda: write_output_file(...) to run_interactive_ui. Without lambda:, write_output_file would run immediately and pass None as the callback. Wraps everything in try/except (OSError, ValueError).",
+            defense: "Using lambda defers saving the file until the user presses '1' in the menu, while the top-level try/except catches file and validation errors so the program never crashes with a traceback.",
+            tokens: [
+              ["cfg.get('SEED')", "Safely returns None if optional SEED was omitted."],
+              ["lambda: write_output_file(...)", "Defers execution until display.py calls on_regenerate()."],
+              ["except (OSError, ValueError)", "Top-level boundary catching I/O and config/maze errors."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "maze.txt",
+        role: "Output",
+        lang: "hex",
+        code: `95155155395515395513
+C3C53C53AC392946916A
+94394556C3AAC6956C52
+83AC113956C439691396
+C2C56A8695154696C443
+96953C2F83AFFFC5553A
+8569456FC6857F9553C2
+A954553FFFAFFFA93C3A
+AC5551293FAFD52C03C2
+C55556C6AFAFFFA96C56
+91393955692913A85393
+846AC695506C2AAC542A
+A93A954516956AC3916A
+AAC6A953A9055696AA92
+C455445446C555456C46
+
+0,0
+19,14
+SESWSESSWSSSSEEEEENESENESSWWWSWNWSSSWNWSSEEEEEEEENESEEEEEENNESSEE`,
+        concepts: [
+          {
+            id: "out-1",
+            title: "Hexadecimal Wall Grid & Visible '42' Pattern",
+            category: "Serialization",
+            catClass: "algo",
+            lines: [1, 15],
+            plain: "15 rows × 20 columns of uppercase hex characters (0–F), each encoding one cell's 4 walls. For instance, (0, 0) is '9' (1001 = North + West closed). Notice the clusters of 'F' (1111, all 4 walls closed) across rows 6–10—that is the '42' pattern! Click any hex digit in the code pane to decode it.",
+            defense: "Each row is a compact string of 4-bit hex digits (0–F) where 1 means a closed wall; the 'F' blocks in the middle are the sealed '42' pattern cells.",
+            tokens: [
+              ["9 (1001)", "North (1) + West (8) closed — top-left corner cell."],
+              ["F (1111)", "All 4 walls closed — sealed '42' bitmap cells in rows 6–10."],
+              ["0 (0000)", "All 4 walls open — interior junction in braided mode."]
+            ],
+            widget: "bitmask"
+          },
+          {
+            id: "out-2",
+            title: "Blank Separator & Metadata Footer",
+            category: "File Format",
+            catClass: "",
+            lines: [16, 19],
+            plain: "Line 16 is the required blank separator line, line 17 is entry (0,0), line 18 is exit (19,14), and line 19 is the BFS shortest path encoded as N/E/S/W cardinal moves.",
+            defense: "Following the blank separator line, the footer stores the exact entry/exit coordinates and the shortest-path direction string verified by maze_analyzer.py.",
+            tokens: [
+              ["Line 16", "Mandatory blank line separating grid from metadata."],
+              ["0,0 / 19,14", "Entry and exit (x, y) coordinates with no spaces."],
+              ["SESWSESS...", "Shortest path from entry to exit returned by BFS."]
+            ]
+          }
+        ]
+      }
+    ];
+
+    const SELF_CHECK = [
+      {
+        id: "q1",
+        topic: "Bitwise Walls",
+        q: "In maze.txt, cell (0, 0) is '9'. Using N=1, E=2, S=4, W=8, which walls are closed? What does self.grid[y][x] &= ~int(wall) do?",
+        a: "9 in binary is 1001 (8 + 1), so West and North are closed while East and South are open. 'self.grid[y][x] &= ~int(wall)' inverts the target wall bit to 0 (keeping all other bits 1) and ANDs it, clearing only that wall bit to open the passage."
+      },
+      {
+        id: "q2",
+        topic: "DFS vs. BFS",
+        q: "Why does generator.py use a list stack (DFS) to carve the maze, but a collections.deque queue (BFS) to solve it?",
+        a: "DFS carves long winding corridors and visits every cell once to form a spanning tree. BFS explores layer-by-layer from entry, which guarantees the first time it reaches exit is via the shortest possible path—critical when PERFECT=False introduces loops where DFS could return a longer path."
+      },
+      {
+        id: "q3",
+        topic: "Parent Backtracking",
+        q: "In solve_coords(), how does the parent dictionary reconstruct the final path without storing full path copies in every queue item?",
+        a: "Whenever BFS discovers an unvisited neighbor nxt from (x, y), it records parent[nxt] = (x, y). Once exit is reached, it walks backward from exit -> parent[exit] -> ... -> entry (whose parent is None), appending each cell and reversing the list at the end."
+      },
+      {
+        id: "q4",
+        topic: "Canvas Math",
+        q: "In display.py, why is the canvas sized (2*height + 1) × (2*width + 1), and why does render_ascii() only check Wall.NORTH and Wall.WEST?",
+        a: "Odd indices (2y+1, 2x+1) hold maze rooms while even indices hold the walls between them plus the outer border. Because every interior wall is shared by two neighbors, checking North and West for every cell automatically covers every South and East interior passage."
+      },
+      {
+        id: "q5",
+        topic: "Callbacks & lambda",
+        q: "In a_maze_ing.py, what happens if you remove 'lambda:' and write on_regenerate=write_output_file(cfg['OUTPUT_FILE'], maze)?",
+        a: "Python would execute write_output_file(...) immediately before run_interactive_ui even starts, and pass its return value (None) as on_regenerate. Pressing '1' in the menu would then crash with TypeError: 'NoneType' object is not callable."
+      },
+      {
+        id: "q6",
+        topic: "Bug Tracing",
+        q: "Looking at a_maze_ing.py lines 34–43, why did running the program ignore config.txt and generate a 20×15 maze?",
+        a: "Line 34 parses config.txt into cfg, but lines 35–43 immediately overwrite cfg with a hardcoded 20×15 dictionary (PERFECT=False). Deleting lines 35–43 restores the real parsed config."
+      },
+      {
+        id: "q7",
+        topic: "Braiding Guard",
+        q: "In _braid_dead_ends(), why does the code call _open_wall(), check _creates_open_3x3(), and sometimes immediately call _close_wall()?",
+        a: "It speculatively opens a candidate dead-end wall so _creates_open_3x3() can inspect the actual updated grid across overlapping 3×3 windows. If opening that wall created a forbidden 3×3 open room, _close_wall() rolls the change back cleanly."
+      },
+      {
+        id: "q8",
+        topic: "Python Packaging",
+        q: "Why does mazegen/__init__.py exist separately from generator.py, and what is __all__ doing there?",
+        a: "__init__.py turns mazegen/ into an importable package and re-exports MazeGenerator and Wall so callers can write 'from mazegen import MazeGenerator'. __all__ explicitly declares the public API and controls wildcard imports."
+      }
+    ];
+
+    const STUDY_PLAN = [
+      {
+        session: "Session 1",
+        duration: "2.5 hrs",
+        focus: "CLI, context managers, set validation, exception chaining, __init__.py, callbacks & lambda",
+        drills: [
+          { id: "d1", text: "Delete the hardcoded cfg dict (L35–L43) in a_maze_ing.py so config.txt takes effect." },
+          { id: "d2", text: "Break config.txt in 5 ways (bad key, out-of-bounds exit, missing '=') and trace which line catches each." }
+        ]
+      },
+      {
+        session: "Session 2",
+        duration: "2.5 hrs",
+        focus: "Binary/hex conversion, IntFlag, &, |, ~, grid[y][x] vs (x, y), shared-wall coherence",
+        drills: [
+          { id: "d3", text: "Manually decode the first 5 hex chars of row 0 in maze.txt ('95155') on paper into walls." },
+          { id: "d4", text: "Trace _place_42_pattern() on a 10×10 grid by hand and verify which (x, y) cells become 'F'." }
+        ]
+      },
+      {
+        session: "Session 3",
+        duration: "4.5 hrs",
+        focus: "Iterative DFS stack, dead-end braiding, 3×3 sliding-window checks, BFS deque & parent map",
+        drills: [
+          { id: "d5", text: "Draw a 3×3 grid on paper and step through _carve_dfs() tracking stack and visited." },
+          { id: "d6", text: "Step through solve_coords() on the same 3×3 grid tracking queue and parent." },
+          { id: "d7", text: "Add a temporary counter in _braid_dead_ends() to see how many walls _creates_open_3x3() rejects." }
+        ]
+      },
+      {
+        session: "Session 4",
+        duration: "2.5 hrs",
+        focus: "ANSI codes, 2n+1 canvas mapping, undirected path_edges, pillar cleanup, live-edit drills",
+        drills: [
+          { id: "d8", text: "Add a 6th wall color to WALL_COLORS in display.py without notes." },
+          { id: "d9", text: "Change the path symbol from '··' to '**' and print the path length under the maze." },
+          { id: "d10", text: "Add a menu option 5 that toggles displaying '42' cells in a different color." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "amazeing_walkthrough_state_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        fileId: "config.txt",
+        stepIdx: 0,
+        view: "walkthrough",
+        filter: "all",
+        dimUnfocused: true,
+        reviewed: {},
+        quizStatus: {},
+        drills: {},
+        decoderVal: 9,
+        mapperCell: [1, 1]
+      };
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 3. SAFE HTML ESCAPING & MUTED EARTHY SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const PY_KEYWORDS = new Set([
+      "from", "import", "def", "class", "return", "if", "elif", "else",
+      "for", "in", "while", "try", "except", "raise", "with", "as",
+      "and", "or", "not", "continue", "break", "None", "True", "False",
+      "lambda"
+    ]);
+
+    function highlightPythonLine(line) {
+      let out = "";
+      let i = 0;
+      const n = line.length;
+
+      while (i < n) {
+        const ch = line[i];
+
+        // Comment
+        if (ch === "#") {
+          out += `<span class="tok-com">${escapeHtml(line.slice(i))}</span>`;
+          break;
+        }
+
+        // Triple-quoted or single/double quoted string (including f-string prefix)
+        if (
+          ch === '"' || ch === "'" ||
+          ((ch === "f" || ch === "F" || ch === "r" || ch === "R") && (line[i + 1] === '"' || line[i + 1] === "'"))
+        ) {
+          let start = i;
+          if (ch !== '"' && ch !== "'") i++;
+          const q = line[i];
+          const isTriple = line.slice(i, i + 3) === q + q + q;
+          i += isTriple ? 3 : 1;
+          while (i < n) {
+            if (isTriple) {
+              if (line.slice(i, i + 3) === q + q + q) {
+                i += 3;
+                break;
+              }
+              i++;
+            } else {
+              if (line[i] === "\\" && i + 1 < n) {
+                i += 2;
+                continue;
+              }
+              if (line[i] === q) {
+                i++;
+                break;
+              }
+              i++;
+            }
+          }
+          out += `<span class="tok-str">${escapeHtml(line.slice(start, i))}</span>`;
+          continue;
+        }
+
+        // Numbers
+        if (/[0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9_]/.test(line[i - 1]))) {
+          let start = i;
+          while (i < n && /[0-9a-fA-FxX._]/.test(line[i])) i++;
+          out += `<span class="tok-num">${escapeHtml(line.slice(start, i))}</span>`;
+          continue;
+        }
+
+        // Identifiers & Keywords
+        if (/[A-Za-z_]/.test(ch)) {
+          let start = i;
+          while (i < n && /[A-Za-z0-9_]/.test(line[i])) i++;
+          const word = line.slice(start, i);
+          if (PY_KEYWORDS.has(word)) {
+            out += `<span class="tok-kw">${escapeHtml(word)}</span>`;
+          } else {
+            out += escapeHtml(word);
+          }
+          continue;
+        }
+
+        out += escapeHtml(ch);
+        i++;
+      }
+      return out || " ";
+    }
+
+    function highlightConfigLine(line) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("#")) {
+        return `<span class="tok-com">${escapeHtml(line)}</span>`;
+      }
+      const eqIdx = line.indexOf("=");
+      if (eqIdx === -1) return escapeHtml(line);
+      const left = line.slice(0, eqIdx);
+      const right = line.slice(eqIdx + 1);
+      return `<span class="tok-kw">${escapeHtml(left)}</span>=<span class="tok-str">${escapeHtml(right)}</span>`;
+    }
+
+    function highlightHexLine(line, lineNum) {
+      if (lineNum >= 1 && lineNum <= 15) {
+        return [...line].map((ch) => {
+          const fClass = ch === "F" ? " hex-char-f" : "";
+          return `<span class="hex-char-btn${fClass}" data-hex="${escapeHtml(ch)}" title="Click to decode hex '${escapeHtml(ch)}'">${escapeHtml(ch)}</span>`;
+        }).join("");
+      }
+      if (lineNum === 17 || lineNum === 18) {
+        return `<span class="tok-num">${escapeHtml(line)}</span>`;
+      }
+      if (lineNum === 19) {
+        return `<span class="tok-str">${escapeHtml(line)}</span>`;
+      }
+      return escapeHtml(line) || " ";
+    }
+
+    // =========================================================================
+    // 4. HELPERS
+    // =========================================================================
+    function getCurrentFile() {
+      return FILES.find((f) => f.id === state.fileId) || FILES[0];
+    }
+
+    function getTotalConcepts() {
+      return FILES.reduce((acc, f) => acc + f.concepts.length, 0);
+    }
+
+    function getReviewedCount() {
+      let count = 0;
+      for (const f of FILES) {
+        for (const c of f.concepts) {
+          if (state.reviewed[c.id]) count++;
+        }
+      }
+      return count;
+    }
+
+    function getFileReviewedCount(file) {
+      return file.concepts.filter((c) => state.reviewed[c.id]).length;
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderProgress() {
+      const total = getTotalConcepts();
+      const done = getReviewedCount();
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progress-text").textContent = `${done} / ${total} concepts reviewed`;
+      document.getElementById("progress-pct").textContent = `${pct}%`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+
+      // Update pipeline map counters
+      for (const f of FILES) {
+        const el = document.querySelector(`[data-pipe-count="${f.id}"]`);
+        if (el) el.textContent = `${getFileReviewedCount(f)}/${f.concepts.length}`;
+      }
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById("file-list");
+      container.innerHTML = "";
+
+      for (const file of FILES) {
+        const rev = getFileReviewedCount(file);
+        const tot = file.concepts.length;
+        if (state.filter === "unreviewed" && rev === tot && file.id !== state.fileId) {
+          continue;
+        }
+        const btn = document.createElement("button");
+        btn.className = "file-btn" + (file.id === state.fileId ? " active" : "");
+        btn.innerHTML = `
+          <span class="file-btn-left">
+            <span class="file-name mono">${escapeHtml(file.id)}</span>
+            <span class="file-role">${escapeHtml(file.role)}</span>
+          </span>
+          <span class="file-count mono${rev === tot ? " done" : ""}">${rev}/${tot}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.fileId = file.id;
+          state.stepIdx = 0;
+          saveState();
+          renderWalkthrough(true);
+        });
+        container.appendChild(btn);
+      }
+
+      document.getElementById("filter-all").classList.toggle("active", state.filter === "all");
+      document.getElementById("filter-unreviewed").classList.toggle("active", state.filter === "unreviewed");
+    }
+
+    function renderCodePane(shouldScroll = false) {
+      const file = getCurrentFile();
+      const concept = file.concepts[state.stepIdx] || file.concepts[0];
+      const [startLine, endLine] = concept.lines;
+      const lines = file.code.split("\n");
+
+      document.getElementById("code-filepath").textContent = file.id;
+      document.getElementById("code-linecount").textContent = `${lines.length} lines`;
+      document.getElementById("btn-toggle-dim").textContent = `Dim Unfocused: ${state.dimUnfocused ? "On" : "Off"}`;
+
+      const tbody = document.getElementById("code-tbody");
+      tbody.innerHTML = "";
+
+      let firstHighlightedRow = null;
+
+      lines.forEach((text, idx) => {
+        const lineNum = idx + 1;
+        const inRange = lineNum >= startLine && lineNum <= endLine;
+        const tr = document.createElement("tr");
+        let cls = "code-line";
+        if (inRange) {
+          cls += concept.isBug ? " highlighted-bug" : " highlighted";
+        } else if (state.dimUnfocused) {
+          cls += " dimmed";
+        }
+        tr.className = cls;
+        tr.dataset.line = lineNum;
+
+        let formatted = "";
+        if (file.lang === "python") formatted = highlightPythonLine(text);
+        else if (file.lang === "config") formatted = highlightConfigLine(text);
+        else formatted = highlightHexLine(text, lineNum);
+
+        tr.innerHTML = `<td class="ln">${lineNum}</td><td class="lc">${formatted}</td>`;
+        tr.addEventListener("click", (e) => {
+          // If user clicked a hex char in maze.txt, decode it
+          const hexEl = e.target.closest(".hex-char-btn");
+          if (hexEl && hexEl.dataset.hex) {
+            state.decoderVal = parseInt(hexEl.dataset.hex, 16);
+            saveState();
+          }
+          // Find concept covering this line
+          const matchIdx = file.concepts.findIndex(
+            (c) => lineNum >= c.lines[0] && lineNum <= c.lines[1]
+          );
+          if (matchIdx !== -1 && matchIdx !== state.stepIdx) {
+            state.stepIdx = matchIdx;
+            saveState();
+            renderWalkthrough(false);
+          } else if (hexEl) {
+            renderMicroTool(concept);
+          }
+        });
+
+        tbody.appendChild(tr);
+        if (inRange && !firstHighlightedRow) firstHighlightedRow = tr;
+      });
+
+      if (shouldScroll && firstHighlightedRow) {
+        firstHighlightedRow.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function renderInspector() {
+      const file = getCurrentFile();
+      const concept = file.concepts[state.stepIdx] || file.concepts[0];
+
+      // Step strip
+      const strip = document.getElementById("step-strip");
+      strip.innerHTML = "";
+      file.concepts.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.className = "step-btn" +
+          (idx === state.stepIdx ? " active" : "") +
+          (state.reviewed[c.id] ? " reviewed" : "");
+        b.textContent = idx + 1;
+        b.title = c.title;
+        b.addEventListener("click", () => {
+          state.stepIdx = idx;
+          saveState();
+          renderWalkthrough(true);
+        });
+        strip.appendChild(b);
+      });
+
+      document.getElementById("btn-prev-step").disabled = state.stepIdx === 0;
+      document.getElementById("btn-next-step").disabled = state.stepIdx === file.concepts.length - 1;
+
+      const catEl = document.getElementById("concept-cat");
+      catEl.textContent = concept.category;
+      catEl.className = "cat-tag" + (concept.catClass ? " " + concept.catClass : "");
+
+      const [s, e] = concept.lines;
+      document.getElementById("concept-lines").textContent = s === e ? `L${s}` : `L${s}–L${e}`;
+      document.getElementById("concept-title").textContent = concept.title;
+      document.getElementById("concept-plain").textContent = concept.plain;
+
+      const defEl = document.getElementById("concept-defense");
+      defEl.textContent = `"${concept.defense}"`;
+      defEl.className = "defense-box" + (concept.isBug ? " bug" : "");
+
+      const tokEl = document.getElementById("concept-tokens");
+      tokEl.innerHTML = concept.tokens.map(([k, v]) => `
+        <div class="token-row">
+          <span class="token-key">${escapeHtml(k)}</span>
+          <span class="token-val">${escapeHtml(v)}</span>
+        </div>
+      `).join("");
+
+      const markBtn = document.getElementById("btn-mark-understood");
+      const isDone = !!state.reviewed[concept.id];
+      markBtn.classList.toggle("checked", isDone);
+      markBtn.textContent = isDone ? "Understood (Checked)" : "Mark Concept Understood";
+
+      renderMicroTool(concept);
+    }
+
+    function renderMicroTool(concept) {
+      const slot = document.getElementById("micro-tool-slot");
+      slot.innerHTML = "";
+
+      if (concept.widget === "bitmask") {
+        const val = state.decoderVal & 15;
+        const nClosed = !!(val & 1);
+        const eClosed = !!(val & 2);
+        const sClosed = !!(val & 4);
+        const wClosed = !!(val & 8);
+        const hex = val.toString(16).toUpperCase();
+        const bin = val.toString(2).padStart(4, "0");
+
+        const openColor = "rgba(58, 55, 48, 0.14)";
+        const closedColor = "#2B2924";
+
+        const wrap = document.createElement("div");
+        wrap.className = "micro-tool";
+        wrap.innerHTML = `
+          <div class="micro-tool-head">
+            <span>4-Bit Wall &amp; Hex Decoder</span>
+            <span class="mono">0x${hex}</span>
+          </div>
+          <div class="decoder-top">
+            <div class="cell-svg-wrap">
+              <svg width="72" height="72" viewBox="0 0 72 72" aria-label="Cell wall preview">
+                <rect x="10" y="10" width="52" height="52" fill="rgba(244,240,230,0.65)" />
+                <line x1="10" y1="10" x2="62" y2="10" stroke="${nClosed ? closedColor : openColor}" stroke-width="${nClosed ? 5 : 1.5}" stroke-dasharray="${nClosed ? "none" : "3 3"}" stroke-linecap="square" />
+                <line x1="62" y1="10" x2="62" y2="62" stroke="${eClosed ? closedColor : openColor}" stroke-width="${eClosed ? 5 : 1.5}" stroke-dasharray="${eClosed ? "none" : "3 3"}" stroke-linecap="square" />
+                <line x1="10" y1="62" x2="62" y2="62" stroke="${sClosed ? closedColor : openColor}" stroke-width="${sClosed ? 5 : 1.5}" stroke-dasharray="${sClosed ? "none" : "3 3"}" stroke-linecap="square" />
+                <line x1="10" y1="10" x2="10" y2="62" stroke="${wClosed ? closedColor : openColor}" stroke-width="${wClosed ? 5 : 1.5}" stroke-dasharray="${wClosed ? "none" : "3 3"}" stroke-linecap="square" />
+                <text x="36" y="41" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="600" fill="#2B2924">${hex}</text>
+              </svg>
+            </div>
+            <div class="wall-checks">
+              <button class="wall-toggle${nClosed ? " active" : ""}" data-bit="1"><span>N = 1</span><span>${nClosed ? "1" : "0"}</span></button>
+              <button class="wall-toggle${eClosed ? " active" : ""}" data-bit="2"><span>E = 2</span><span>${eClosed ? "1" : "0"}</span></button>
+              <button class="wall-toggle${sClosed ? " active" : ""}" data-bit="4"><span>S = 4</span><span>${sClosed ? "1" : "0"}</span></button>
+              <button class="wall-toggle${wClosed ? " active" : ""}" data-bit="8"><span>W = 8</span><span>${wClosed ? "1" : "0"}</span></button>
+            </div>
+          </div>
+          <div class="readout-strip">
+            <div class="readout-box"><span class="readout-k">Binary</span><span class="readout-v">${bin}</span></div>
+            <div class="readout-box"><span class="readout-k">Decimal</span><span class="readout-v">${val}</span></div>
+            <div class="readout-box"><span class="readout-k">Hex</span><span class="readout-v">${hex}</span></div>
+          </div>
+          <div class="hex-pad">
+            ${Array.from({ length: 16 }, (_, i) => {
+              const h = i.toString(16).toUpperCase();
+              return `<button class="${i === val ? "active" : ""}" data-set-hex="${i}">${h}</button>`;
+            }).join("")}
+          </div>
+          <div class="bitwise-preview">
+            <span>Open East:&nbsp; cell &amp;= ~Wall.EAST &nbsp;# &rarr; ${(val & ~2).toString(16).toUpperCase()}</span>
+            <span>Close South: cell |= Wall.SOUTH &nbsp;# &rarr; ${(val | 4).toString(16).toUpperCase()}</span>
+          </div>
+        `;
+
+        wrap.querySelectorAll("[data-bit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.decoderVal ^= Number(btn.dataset.bit);
+            saveState();
+            renderMicroTool(concept);
+          });
+        });
+        wrap.querySelectorAll("[data-set-hex]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.decoderVal = Number(btn.dataset.setHex);
+            saveState();
+            renderMicroTool(concept);
+          });
+        });
+
+        slot.appendChild(wrap);
+      } else if (concept.widget === "canvas") {
+        const [mx, my] = state.mapperCell;
+        const cx = 2 * mx + 1;
+        const cy = 2 * my + 1;
+
+        const wrap = document.createElement("div");
+        wrap.className = "micro-tool";
+
+        let mazeBtns = "";
+        for (let y = 0; y < 3; y++) {
+          for (let x = 0; x < 3; x++) {
+            const isSel = x === mx && y === my;
+            mazeBtns += `<button class="${isSel ? "active" : ""}" data-mx="${x}" data-my="${y}">${x},${y}</button>`;
+          }
+        }
+
+        let canvasCells = "";
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            let cls = "c7-cell";
+            let label = "";
+            if (r % 2 === 1 && c % 2 === 1) cls += " room";
+            if (r === cy && c === cx) {
+              cls += " sel-room";
+              label = "R";
+            } else if (r === cy - 1 && c === cx) {
+              cls += " sel-north";
+              label = "N";
+            } else if (r === cy && c === cx - 1) {
+              cls += " sel-west";
+              label = "W";
+            }
+            canvasCells += `<div class="${cls}" title="canvas[${r}][${c}]">${label}</div>`;
+          }
+        }
+
+        wrap.innerHTML = `
+          <div class="micro-tool-head">
+            <span>3&times;3 Maze &rarr; 7&times;7 Canvas Mapper</span>
+            <span class="mono">(${mx},${my}) &rarr; (${cx},${cy})</span>
+          </div>
+          <div class="mapper-grids">
+            <div>
+              <div style="font-size:10px; color:var(--ink-secondary); margin-bottom:4px;">Click maze (x,y):</div>
+              <div class="maze-3x3">${mazeBtns}</div>
+            </div>
+            <div>
+              <div style="font-size:10px; color:var(--ink-secondary); margin-bottom:4px; text-align:center;">Canvas: R=(2y+1,2x+1) · N=cy-1 · W=cx-1</div>
+              <div class="canvas-7x7">${canvasCells}</div>
+            </div>
+          </div>
+        `;
+
+        wrap.querySelectorAll("[data-mx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.mapperCell = [Number(btn.dataset.mx), Number(btn.dataset.my)];
+            saveState();
+            renderMicroTool(concept);
+          });
+        });
+
+        slot.appendChild(wrap);
+      }
+    }
+
+    function renderWalkthrough(shouldScroll = false) {
+      renderProgress();
+      renderSidebar();
+      renderCodePane(shouldScroll);
+      renderInspector();
+    }
+
+    function renderStudyView() {
+      const qGrid = document.getElementById("quiz-grid");
+      qGrid.innerHTML = "";
+      let confidentCount = 0;
+
+      SELF_CHECK.forEach((item, idx) => {
+        const status = state.quizStatus[item.id] || "";
+        if (status === "confident") confidentCount++;
+
+        const card = document.createElement("div");
+        card.className = "quiz-card";
+        card.innerHTML = `
+          <div class="quiz-head">
+            <span class="cat-tag">${idx + 1}. ${escapeHtml(item.topic)}</span>
+            <span class="mono" style="font-size:11px; color:var(--ink-secondary);">${status === "confident" ? "Confident" : status === "review" ? "Needs Review" : "Unanswered"}</span>
+          </div>
+          <p class="quiz-q">${escapeHtml(item.q)}</p>
+          <div class="quiz-ans" id="ans-${item.id}">${escapeHtml(item.a)}</div>
+          <div class="quiz-actions">
+            <button data-toggle-ans="${item.id}">Reveal Answer</button>
+            <div style="display:flex; gap:5px;">
+              <button class="btn-sage${status === "confident" ? " checked" : ""}" data-q-id="${item.id}" data-q-status="confident">Confident</button>
+              <button class="btn-terracotta${status === "review" ? " checked" : ""}" data-q-id="${item.id}" data-q-status="review">Needs Review</button>
+            </div>
+          </div>
+        `;
+        qGrid.appendChild(card);
+      });
+
+      document.getElementById("quiz-summary").textContent = `${confidentCount} / ${SELF_CHECK.length} confident`;
+
+      qGrid.querySelectorAll("[data-toggle-ans]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ans = document.getElementById(`ans-${btn.dataset.toggleAns}`);
+          const isOpen = ans.classList.toggle("open");
+          btn.textContent = isOpen ? "Hide Answer" : "Reveal Answer";
+        });
+      });
+
+      qGrid.querySelectorAll("[data-q-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.qId;
+          const st = btn.dataset.qStatus;
+          state.quizStatus[id] = state.quizStatus[id] === st ? "" : st;
+          saveState();
+          renderStudyView();
+        });
+      });
+
+      // Study Plan Table
+      const tbody = document.getElementById("plan-tbody");
+      tbody.innerHTML = "";
+      let totalDrills = 0;
+      let doneDrills = 0;
+
+      STUDY_PLAN.forEach((row) => {
+        const tr = document.createElement("tr");
+        const drillsHtml = row.drills.map((d) => {
+          totalDrills++;
+          const checked = !!state.drills[d.id];
+          if (checked) doneDrills++;
+          return `
+            <label class="drill-item${checked ? " done" : ""}">
+              <input type="checkbox" data-drill="${d.id}" ${checked ? "checked" : ""} />
+              <span>${escapeHtml(d.text)}</span>
+            </label>
+          `;
+        }).join("");
+
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(row.session)}</strong><br><span class="mono" style="font-size:11px; color:var(--ink-secondary);">${escapeHtml(row.duration)}</span></td>
+          <td style="color:var(--ink-secondary);">${escapeHtml(row.focus)}</td>
+          <td>${drillsHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("drill-summary").textContent = `${doneDrills} / ${totalDrills} drills`;
+
+      tbody.querySelectorAll("[data-drill]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          state.drills[chk.dataset.drill] = chk.checked;
+          saveState();
+          renderStudyView();
+        });
+      });
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      saveState();
+      document.querySelectorAll(".view-switcher button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `view-${viewName}`);
+      });
+      if (viewName === "study") renderStudyView();
+      if (viewName === "walkthrough") renderWalkthrough(false);
+    }
+
+    // =========================================================================
+    // 6. EVENT WIRING & KEYBOARD SHORTCUTS
+    // =========================================================================
+    document.querySelectorAll(".view-switcher button").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById("filter-all").addEventListener("click", () => {
+      state.filter = "all";
+      saveState();
+      renderSidebar();
+    });
+
+    document.getElementById("filter-unreviewed").addEventListener("click", () => {
+      state.filter = "unreviewed";
+      saveState();
+      renderSidebar();
+    });
+
+    document.getElementById("btn-toggle-dim").addEventListener("click", () => {
+      state.dimUnfocused = !state.dimUnfocused;
+      saveState();
+      renderCodePane(false);
+    });
+
+    document.getElementById("btn-scroll-active").addEventListener("click", () => {
+      renderCodePane(true);
+    });
+
+    document.getElementById("btn-prev-step").addEventListener("click", () => {
+      if (state.stepIdx > 0) {
+        state.stepIdx--;
+        saveState();
+        renderWalkthrough(true);
+      }
+    });
+
+    document.getElementById("btn-next-step").addEventListener("click", () => {
+      const file = getCurrentFile();
+      if (state.stepIdx < file.concepts.length - 1) {
+        state.stepIdx++;
+        saveState();
+        renderWalkthrough(true);
+      }
+    });
+
+    document.getElementById("btn-mark-understood").addEventListener("click", () => {
+      const file = getCurrentFile();
+      const concept = file.concepts[state.stepIdx];
+      state.reviewed[concept.id] = !state.reviewed[concept.id];
+      saveState();
+      renderWalkthrough(false);
+    });
+
+    document.getElementById("btn-next-concept").addEventListener("click", () => {
+      const fileIdx = FILES.findIndex((f) => f.id === state.fileId);
+      const file = FILES[fileIdx];
+      if (state.stepIdx < file.concepts.length - 1) {
+        state.stepIdx++;
+      } else if (fileIdx < FILES.length - 1) {
+        state.fileId = FILES[fileIdx + 1].id;
+        state.stepIdx = 0;
+      } else {
+        state.fileId = FILES[0].id;
+        state.stepIdx = 0;
+      }
+      saveState();
+      renderWalkthrough(true);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state.reviewed = {};
+      state.quizStatus = {};
+      state.drills = {};
+      saveState();
+      renderWalkthrough(false);
+      renderStudyView();
+    });
+
+    document.querySelectorAll("[data-jump]").forEach((card) => {
+      card.addEventListener("click", () => {
+        state.fileId = card.dataset.jump;
+        state.stepIdx = 0;
+        saveState();
+        switchView("walkthrough");
+        renderWalkthrough(true);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.view !== "walkthrough") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+
+      const fileIdx = FILES.findIndex((f) => f.id === state.fileId);
+      const file = FILES[fileIdx];
+
+      if (e.key === "ArrowRight") {
+        if (state.stepIdx < file.concepts.length - 1) {
+          state.stepIdx++;
+          saveState();
+          renderWalkthrough(true);
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (state.stepIdx > 0) {
+          state.stepIdx--;
+          saveState();
+          renderWalkthrough(true);
+        }
+      } else if (e.key === "]") {
+        if (fileIdx < FILES.length - 1) {
+          state.fileId = FILES[fileIdx + 1].id;
+          state.stepIdx = 0;
+          saveState();
+          renderWalkthrough(true);
+        }
+      } else if (e.key === "[") {
+        if (fileIdx > 0) {
+          state.fileId = FILES[fileIdx - 1].id;
+          state.stepIdx = 0;
+          saveState();
+          renderWalkthrough(true);
+        }
+      }
+    });
+
+    // Initial boot
+    switchView(state.view || "walkthrough");
+    renderWalkthrough(true);
+    renderStudyView();
+  </script>
+</body>
+</html>
